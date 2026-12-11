@@ -19,12 +19,18 @@ def load_mesh(path: Path) -> trimesh.Trimesh:
     return mesh
 
 
-def normalize(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+def center_radius(mesh: trimesh.Trimesh) -> tuple[np.ndarray, float]:
+    # one definition shared by normalize and the scale features (hw3), so the radius a model is given is exactly the one normalize divides away
     lo, hi = mesh.bounds
     # bbox center depends on the extremes only, not on how densely each part was tessellated
     center = (lo + hi) / 2
     # the farthest surface point is always a vertex (distance is convex), so this radius is exact
-    radius = np.linalg.norm(mesh.vertices - center, axis=1).max()
+    radius = float(np.linalg.norm(mesh.vertices - center, axis=1).max())
+    return center, radius
+
+
+def normalize(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    center, radius = center_radius(mesh)
     if radius == 0:
         raise ValueError("degenerate mesh: all vertices coincide")
     # copy so callers never get their mesh mutated behind their back
