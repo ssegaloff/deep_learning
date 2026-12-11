@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from shapes.defaults import MODEL_DEFAULTS, TRAINING
 from shapes.model import ACTIVATIONS, MODELS
 from shapes.pointcloud import GRID, N_POINTS, load_features, load_points
+from shapes.scale import QuantileNormal, load_radii, radii_for
 
 
 def set_seed(seed: int) -> None:
@@ -27,11 +28,17 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
 
 
-def to_tensors(path: Path, device: torch.device, load: Callable[[Path], tuple[np.ndarray, np.ndarray]]) -> TensorDataset:
+def to_tensors(
+    path: Path, device: torch.device, load: Callable[[Path], tuple[np.ndarray, np.ndarray]], extra: np.ndarray | None = None
+) -> TensorDataset:
     X, y = load(path)
     # convert and move once, up front: train is ~56 MB as voxels or ~42 MB as points, so it fits on the gpu and nothing gets cast inside the loop
+    inputs = [torch.from_numpy(X).to(device)]
+    # extra model inputs (hw3's scale feature) sit between the points and the labels, so loops can unpack "*inputs, y"
+    if extra is not None:
+        inputs.append(torch.from_numpy(extra).to(device))
     # labels are already int64 from build_dataset; .long() keeps cross-entropy's dtype requirement visible here
-    return TensorDataset(torch.from_numpy(X).to(device), torch.from_numpy(y).long().to(device))
+    return TensorDataset(*inputs, torch.from_numpy(y).long().to(device))
 
 
 @torch.no_grad()
@@ -39,8 +46,9 @@ def evaluate(model: nn.Module, loader: DataLoader, loss_fn: nn.Module) -> tuple[
     # eval turns dropout off; no_grad skips building the autograd graph, since nothing here is backpropagated
     model.eval()
     total_loss, preds, targets = 0.0, [], []
-    for X, y in loader:
-        logits = model(X)
+    # *inputs: (points,) for the baseline, (points, scale) with a scale feature; the model takes them in that order
+    for *inputs, y in loader:
+        logits = model(*inputs)
         # loss_fn returns the batch mean; weighting by batch size keeps a short last batch from counting as much as a full one
         total_loss += loss_fn(logits, y).item() * len(y)
         preds.append(logits.argmax(dim=1).cpu())
@@ -64,10 +72,10 @@ def train_one_epoch(
     # train mode turns dropout on (and, for pointnet, makes batch norm use batch statistics)
     model.train()
     total_loss, correct, n = 0.0, 0, 0
-    for X, y in loader:
+    for *inputs, y in loader:
         # gradients accumulate across backward() calls by default, so clear last batch's before computing this one's
         optimizer.zero_grad()
-        logits = model(X)
+        logits = model(*inputs)
         loss = loss_fn(logits, y)
         # backprop: fills .grad on every parameter with d(loss)/d(parameter)
         loss.backward()
@@ -91,12 +99,16 @@ def fit(
     patience: int = 15,
     on_epoch: Callable[[dict], None] | None = None,
     scheduler: torch.optim.lr_scheduler.LRScheduler | None = None,
+    before_epoch: Callable[[], None] | None = None,
 ) -> tuple[list[dict], int]:
     history, best_loss, best_epoch, best_state = [], float("inf"), 0, None
     for epoch in range(1, max_epochs + 1):
         start = time.perf_counter()
         # read before training, so the record holds the rate this epoch's updates actually used
         lr = optimizer.param_groups[0]["lr"]
+        # a hook rather than shuffle logic in here: fit stays unaware of the hw3 control (it reshuffles the scale feature)
+        if before_epoch is not None:
+            before_epoch()
         train_loss, train_acc = train_one_epoch(model, train_loader, loss_fn, optimizer)
         val, _ = evaluate(model, val_loader, loss_fn)
         # once per epoch, after that epoch's optimizer steps (pytorch warns if the scheduler steps before the optimizer)
@@ -131,6 +143,27 @@ LOADERS = {"mlp": load_features, "pointnet": load_points}
 EVAL_BATCH_SIZE = 256
 # the pointnet paper's factor (appendix c: "divided by 2 every 20 epochs"); only the step is a flag
 LR_FACTOR = 0.5
+SCALE_MODES = ("none", "real", "shuffled")
+SPLITS = ("train", "val", "test")
+
+
+def scale_features(points_dir: Path, mode: str, seed: int) -> tuple[dict[str, np.ndarray], QuantileNormal]:
+    radius_by_id = load_radii(points_dir / "scales.npz")
+    log_r = {}
+    for s in SPLITS:
+        with np.load(points_dir / f"{s}.npz") as d:
+            log_r[s] = np.log(radii_for(d["ids"], radius_by_id))
+    # fitted on train only: val and test are mapped with train's ranks, so nothing about them shapes the transform
+    transform = QuantileNormal.fit(log_r["train"])
+    # (n, 1) so a batch of scales is (batch, 1), ready to concatenate to a (batch, 1024) global feature
+    feats = {s: transform(v)[:, None] for s, v in log_r.items()}
+    if mode == "shuffled":
+        # its own generator, so the control doesn't consume the global numpy stream and shift anything else the seed controls
+        rng = np.random.default_rng(seed)
+        # permute within each split across all classes: the same values as "real", but no longer attached to their objects
+        # a within-class shuffle would keep the class information, which is exactly what the control must remove
+        feats = {s: rng.permutation(v) for s, v in feats.items()}
+    return feats, transform
 
 
 # argparse type checks: a bad value fails at the command line, before any data loads
@@ -188,6 +221,8 @@ def main() -> None:
     parser.add_argument("--dropout", type=probability)
     parser.add_argument("--hidden", type=positive_int, nargs="+", help="mlp only: hidden layer sizes, e.g. --hidden 512 128")
     parser.add_argument("--activation", choices=sorted(ACTIVATIONS), help="mlp only")
+    # hw3: none is the baseline; real gives pointnet each object's raw size; shuffled gives it another object's (the control)
+    parser.add_argument("--scale", choices=SCALE_MODES, default="none", help="pointnet only")
     parser.add_argument("--points-dir", type=Path, default=Path("data/points"))
     parser.add_argument("--meta", type=Path, default=Path("data/meta.json"))
     parser.add_argument("--weights-dir", type=Path)
@@ -199,6 +234,8 @@ def main() -> None:
     # loud, not ignored: a --hidden passed to pointnet would otherwise look like it had been applied
     if args.model != "mlp" and (args.hidden or args.activation):
         parser.error("--hidden and --activation apply to the mlp only")
+    if args.model != "pointnet" and args.scale != "none":
+        parser.error("--scale applies to pointnet only")
     if args.out_dir and (args.weights_dir or args.results_dir):
         parser.error("--out-dir replaces --weights-dir and --results-dir; give one or the other")
     weights_dir = args.out_dir or args.weights_dir or Path("backend/model")
@@ -219,6 +256,9 @@ def main() -> None:
     # the stored class list fixes what each output index means; never re-derived, so labels can't shift under a trained model
     classes = json.loads(args.meta.read_text())["classes"]
     model_kwargs = {"dropout": pick(args.dropout, "dropout"), "n_classes": len(classes)}
+    # only added when on, so a baseline run's kwargs (and checkpoint) look exactly as before
+    if args.scale != "none":
+        model_kwargs["use_scale"] = True
     if args.model == "mlp":
         model_kwargs |= {"in_features": GRID**3, "hidden": pick(args.hidden, "hidden"),
                          "activation": pick(args.activation, "activation")}
@@ -227,7 +267,8 @@ def main() -> None:
     set_seed(args.seed)
     # all three splits load up front, so a missing or malformed file fails now rather than after training
     load = LOADERS[args.model]
-    train_ds, val_ds, test_ds = (to_tensors(args.points_dir / f"{s}.npz", device, load) for s in ("train", "val", "test"))
+    feats, transform = scale_features(args.points_dir, args.scale, args.seed) if args.scale != "none" else ({}, None)
+    train_ds, val_ds, test_ds = (to_tensors(args.points_dir / f"{s}.npz", device, load, feats.get(s)) for s in SPLITS)
     # a seeded generator makes the shuffle order part of what the seed reproduces
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True,
                               generator=torch.Generator().manual_seed(args.seed), num_workers=0)
@@ -254,19 +295,34 @@ def main() -> None:
             with progress_path.open("a") as f:
                 f.write(json.dumps(record) + "\n")
 
-    history, best_epoch = fit(model, train_loader, val_loader, loss_fn, optimizer,
-                              args.max_epochs, args.patience, on_epoch=log_epoch, scheduler=scheduler)
+    reshuffle = None
+    if args.scale == "shuffled":
+        # a fresh pairing every epoch: with one fixed permutation each training object would carry a constant random value
+        # the network could use to memorize objects, which would make the control worse for a reason unrelated to scale
+        # its own stream ([seed, 1]), separate from the val/test permutation and from everything else the seed controls
+        shuffle_rng = np.random.default_rng([args.seed, 1])
+        base_scale = train_ds.tensors[1].clone()
+
+        def reshuffle() -> None:
+            perm = torch.from_numpy(shuffle_rng.permutation(len(base_scale))).to(base_scale.device)
+            points, _, labels = train_ds.tensors
+            # TensorDataset reads self.tensors on every item, so the loader sees the new pairing from the next batch on
+            train_ds.tensors = (points, base_scale[perm], labels)
+
+    history, best_epoch = fit(model, train_loader, val_loader, loss_fn, optimizer, args.max_epochs, args.patience,
+                              on_epoch=log_epoch, scheduler=scheduler, before_epoch=reshuffle)
 
     # selection is finished; this is the only place test is ever evaluated
     # train is re-evaluated in eval mode for a clean number (the per-epoch train figures had dropout on)
-    results = {}
+    results, cms = {}, {}
     for name, ds in (("train", train_ds), ("val", val_ds), ("test", test_ds)):
         results[name], preds = evaluate(model, DataLoader(ds, batch_size=EVAL_BATCH_SIZE, num_workers=0), loss_fn)
-    # preds is test's, from the last pass; rows are true classes, columns predicted
-    cm = confusion_matrix(test_ds.tensors[1].cpu().numpy(), preds, labels=list(range(len(classes))))
+        # labels are the last tensor: (points, labels) for the baseline, (points, scale, labels) with a scale feature
+        # rows are true classes, columns predicted
+        cms[name] = confusion_matrix(ds.tensors[-1].cpu().numpy(), preds, labels=list(range(len(classes))))
 
     config = {"seed": args.seed, "batch_size": batch_size, "lr": args.lr, "weight_decay": args.weight_decay,
-                "max_epochs": args.max_epochs, "patience": args.patience, "lr_step": args.lr_step,
+                "max_epochs": args.max_epochs, "patience": args.patience, "lr_step": args.lr_step, "scale": args.scale,
                 "best_epoch": best_epoch}
     weights_path = weights_dir / f"{args.model}.pt"
     # everything the backend needs to rebuild the model and to refuse a checkpoint that doesn't match its preprocessing
@@ -280,12 +336,17 @@ def main() -> None:
         # only the voxel model depends on the grid
         "grid": GRID if args.model == "mlp" else None,
         "config": config,
+        # the fitted train quantile map, so the backend can turn a new object's radius into the same feature (hw4)
+        "scale_transform": None if transform is None else
+            {"values": torch.from_numpy(transform.values), "probs": torch.from_numpy(transform.probs)},
     }, weights_path)
 
     results_path = results_dir / f"{args.model}.json"
     results_path.write_text(json.dumps({
         "model": args.model, "n_parameters": n_params, "model_kwargs": model_kwargs, "config": config,
-        **results, "classes": classes, "confusion_matrix": cm.tolist(), "history": history,
+        # "confusion_matrix" stays test's, as before (the training monitor reads it); val's is what hw3's decision rule is judged on
+        **results, "classes": classes, "confusion_matrix": cms["test"].tolist(),
+        "val_confusion_matrix": cms["val"].tolist(), "history": history,
     }, indent=2))
 
     print(f"best epoch {best_epoch}; test accuracy {results['test']['accuracy']:.3f}, macro-F1 {results['test']['macro_f1']:.3f}"

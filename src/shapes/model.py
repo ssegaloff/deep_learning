@@ -45,7 +45,7 @@ class VoxelMLP(nn.Module):
 class PointNet(nn.Module):
     """vanilla pointnet classifier (qi et al. 2017, fig. 2 without the t-nets)."""
 
-    def __init__(self, n_classes: int, dropout: float = 0.3):
+    def __init__(self, n_classes: int, dropout: float = 0.3, use_scale: bool = False):
         super().__init__()
 
         def shared(c_in: int, c_out: int) -> list[nn.Module]:
@@ -64,8 +64,18 @@ class PointNet(nn.Module):
             nn.Dropout(dropout),
             nn.Linear(256, n_classes),
         )
+        # hw3: one extra input, the object's scale feature, joining the global feature at the head's first layer
+        self.use_scale = use_scale
+        if use_scale:
+            # from zeros and created last: no random numbers are drawn, so for the same seed every other weight and the dropout
+            # stream start exactly as in the baseline, and at step one the model is the baseline; only learning can make them differ
+            # zero is safe here (it would not be for a hidden layer): the gradient, d(loss)/dz times the scale, is nonzero, so it learns
+            self.scale_weight = nn.Parameter(torch.zeros(512, 1))
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, scale: torch.Tensor | None = None) -> torch.Tensor:
+        # loud both ways: a scale model fed no scale, or a baseline fed one, would otherwise run and quietly mean something else
+        if self.use_scale != (scale is not None):
+            raise ValueError(f"use_scale={self.use_scale} but scale was {'not ' if scale is None else ''}given")
         # loader gives (batch, points, xyz); conv1d and batchnorm1d want channels in dim 1
         x = x.transpose(1, 2)
         # (batch, 64, points): local per-point features
@@ -74,6 +84,11 @@ class PointNet(nn.Module):
         x = self.point_mlp2(x)
         # max over points is a symmetric function, so the global feature can't depend on point order
         x = x.amax(dim=2)
+        if self.use_scale:
+            # head[0] is Linear(1024, 512); adding scale_weight times the scale to its output is exactly a Linear(1025, 512)
+            # on [global feature, scale], written so the 1024 shape columns keep the baseline's weights and init
+            z = self.head[0](x) + scale @ self.scale_weight.T
+            return self.head[1:](z)
         # logits, as in VoxelMLP: CrossEntropyLoss applies log-softmax itself
         return self.head(x)
     
