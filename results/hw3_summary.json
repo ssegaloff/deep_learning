@@ -1,0 +1,137 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rule": {
+    "evaluated": true,
+    "pair_criterion": false,
+    "non_target_criterion": true,
+    "real_beats_shuffled": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "real_beats_none": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "mean_non_target_increase": 1.75,
+    "none_non_target_range": 5
+  },
+  "runs": {
+    "none-s0": {
+      "val_pair_errors": 16,
+      "val_ns_to_dr": 6,
+      "val_dr_to_ns": 10,
+      "val_other_errors": 11,
+      "val_accuracy": 0.9549248747913188,
+      "best_epoch": 18,
+      "epochs_ran": 33
+    },
+    "real-s0": {
+      "val_pair_errors": 15,
+      "val_ns_to_dr": 8,
+      "val_dr_to_ns": 7,
+      "val_other_errors": 19,
+      "val_accuracy": 0.9432387312186978,
+      "best_epoch": 34,
+      "epochs_ran": 49
+    },
+    "shuffled-s0": {
+      "val_pair_errors": 18,
+      "val_ns_to_dr": 10,
+      "val_dr_to_ns": 8,
+      "val_other_errors": 13,
+      "val_accuracy": 0.9482470784641068,
+      "best_epoch": 14,
+      "epochs_ran": 29
+    },
+    "none-s1": {
+      "val_pair_errors": 15,
+      "val_ns_to_dr": 7,
+      "val_dr_to_ns": 8,
+      "val_other_errors": 14,
+      "val_accuracy": 0.9515859766277128,
+      "best_epoch": 22,
+      "epochs_ran": 37
+    },
+    "real-s1": {
+      "val_pair_errors": 13,
+      "val_ns_to_dr": 7,
+      "val_dr_to_ns": 6,
+      "val_other_errors": 13,
+      "val_accuracy": 0.9565943238731218,
+      "best_epoch": 21,
+      "epochs_ran": 36
+    },
+    "shuffled-s1": {
+      "val_pair_errors": 15,
+      "val_ns_to_dr": 5,
+      "val_dr_to_ns": 10,
+      "val_other_errors": 15,
+      "val_accuracy": 0.9499165275459098,
+      "best_epoch": 28,
+      "epochs_ran": 43
+    },
+    "none-s2": {
+      "val_pair_errors": 17,
+      "val_ns_to_dr": 7,
+      "val_dr_to_ns": 10,
+      "val_other_errors": 16,
+      "val_accuracy": 0.9449081803005008,
+      "best_epoch": 16,
+      "epochs_ran": 31
+    },
+    "real-s2": {
+      "val_pair_errors": 13,
+      "val_ns_to_dr": 5,
+      "val_dr_to_ns": 8,
+      "val_other_errors": 17,
+      "val_accuracy": 0.9499165275459098,
+      "best_epoch": 8,
+      "epochs_ran": 23
+    },
+    "shuffled-s2": {
+      "val_pair_errors": 17,
+      "val_ns_to_dr": 7,
+      "val_dr_to_ns": 10,
+      "val_other_errors": 13,
+      "val_accuracy": 0.9499165275459098,
+      "best_epoch": 16,
+      "epochs_ran": 31
+    },
+    "none-s3": {
+      "val_pair_errors": 14,
+      "val_ns_to_dr": 4,
+      "val_dr_to_ns": 10,
+      "val_other_errors": 14,
+      "val_accuracy": 0.9532554257095158,
+      "best_epoch": 33,
+      "epochs_ran": 48
+    },
+    "real-s3": {
+      "val_pair_errors": 15,
+      "val_ns_to_dr": 7,
+      "val_dr_to_ns": 8,
+      "val_other_errors": 13,
+      "val_accuracy": 0.9532554257095158,
+      "best_epoch": 10,
+      "epochs_ran": 25
+    },
+    "shuffled-s3": {
+      "val_pair_errors": 15,
+      "val_ns_to_dr": 5,
+      "val_dr_to_ns": 10,
+      "val_other_errors": 14,
+      "val_accuracy": 0.9515859766277128,
+      "best_epoch": 24,
+      "epochs_ran": 39
+    }
+  }
+}
