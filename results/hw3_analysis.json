@@ -1,0 +1,666 @@
+{
+  "runs": {
+    "real-s0": {
+      "val": {
+        "true": {
+          "night_stand->dresser": 8,
+          "dresser->night_stand": 7,
+          "pair": 15,
+          "table->desk": 0,
+          "desk->table": 3,
+          "table_desk": 3,
+          "errors": 34,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 12,
+          "dresser->night_stand": 7,
+          "pair": 19,
+          "table->desk": 0,
+          "desk->table": 4,
+          "table_desk": 4,
+          "errors": 37,
+          "flips": 6
+        },
+        "shuffled": {
+          "night_stand->dresser": 11.45,
+          "dresser->night_stand": 6.45,
+          "pair": 17.9,
+          "table->desk": 0.0,
+          "desk->table": 3.75,
+          "table_desk": 3.75,
+          "errors": 36.5,
+          "flips": 8.15,
+          "table_desk_min": 3,
+          "table_desk_max": 5
+        }
+      },
+      "test": {
+        "true": {
+          "night_stand->dresser": 22,
+          "dresser->night_stand": 4,
+          "pair": 26,
+          "table->desk": 23,
+          "desk->table": 4,
+          "table_desk": 27,
+          "errors": 80,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 26,
+          "dresser->night_stand": 3,
+          "pair": 29,
+          "table->desk": 23,
+          "desk->table": 3,
+          "table_desk": 26,
+          "errors": 85,
+          "flips": 9
+        },
+        "shuffled": {
+          "night_stand->dresser": 25.65,
+          "dresser->night_stand": 3.5,
+          "pair": 29.15,
+          "table->desk": 23.8,
+          "desk->table": 3.4,
+          "table_desk": 27.2,
+          "errors": 85.6,
+          "flips": 11.75,
+          "table_desk_min": 24,
+          "table_desk_max": 31
+        },
+        "table_feature_median": {
+          "called_desk": 0.056521378457546234,
+          "called_table": 0.1009189561009407
+        }
+      }
+    },
+    "real-s1": {
+      "val": {
+        "true": {
+          "night_stand->dresser": 7,
+          "dresser->night_stand": 6,
+          "pair": 13,
+          "table->desk": 4,
+          "desk->table": 2,
+          "table_desk": 6,
+          "errors": 26,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 7,
+          "dresser->night_stand": 6,
+          "pair": 13,
+          "table->desk": 3,
+          "desk->table": 2,
+          "table_desk": 5,
+          "errors": 25,
+          "flips": 3
+        },
+        "shuffled": {
+          "night_stand->dresser": 7.25,
+          "dresser->night_stand": 6.3,
+          "pair": 13.55,
+          "table->desk": 3.45,
+          "desk->table": 2.0,
+          "table_desk": 5.45,
+          "errors": 26.15,
+          "flips": 3.65,
+          "table_desk_min": 5,
+          "table_desk_max": 7
+        },
+        "table_feature_median": {
+          "called_desk": -0.023522166535258293,
+          "called_table": -0.21662777662277222
+        }
+      },
+      "test": {
+        "true": {
+          "night_stand->dresser": 24,
+          "dresser->night_stand": 6,
+          "pair": 30,
+          "table->desk": 55,
+          "desk->table": 3,
+          "table_desk": 58,
+          "errors": 118,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 26,
+          "dresser->night_stand": 6,
+          "pair": 32,
+          "table->desk": 55,
+          "desk->table": 3,
+          "table_desk": 58,
+          "errors": 121,
+          "flips": 3
+        },
+        "shuffled": {
+          "night_stand->dresser": 26.65,
+          "dresser->night_stand": 5.65,
+          "pair": 32.3,
+          "table->desk": 55.0,
+          "desk->table": 3.0,
+          "table_desk": 58.0,
+          "errors": 120.95,
+          "flips": 6.85,
+          "table_desk_min": 56,
+          "table_desk_max": 60
+        },
+        "table_feature_median": {
+          "called_desk": 0.06676853448152542,
+          "called_table": 0.10728544741868973
+        }
+      }
+    },
+    "real-s2": {
+      "val": {
+        "true": {
+          "night_stand->dresser": 5,
+          "dresser->night_stand": 8,
+          "pair": 13,
+          "table->desk": 6,
+          "desk->table": 2,
+          "table_desk": 8,
+          "errors": 30,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 5,
+          "dresser->night_stand": 8,
+          "pair": 13,
+          "table->desk": 7,
+          "desk->table": 2,
+          "table_desk": 9,
+          "errors": 31,
+          "flips": 1
+        },
+        "shuffled": {
+          "night_stand->dresser": 5.7,
+          "dresser->night_stand": 7.8,
+          "pair": 13.5,
+          "table->desk": 6.6,
+          "desk->table": 1.75,
+          "table_desk": 8.35,
+          "errors": 30.85,
+          "flips": 1.75,
+          "table_desk_min": 7,
+          "table_desk_max": 9
+        },
+        "table_feature_median": {
+          "called_desk": -0.28687986731529236,
+          "called_table": -0.16741664707660675
+        }
+      },
+      "test": {
+        "true": {
+          "night_stand->dresser": 12,
+          "dresser->night_stand": 9,
+          "pair": 21,
+          "table->desk": 49,
+          "desk->table": 3,
+          "table_desk": 52,
+          "errors": 107,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 12,
+          "dresser->night_stand": 9,
+          "pair": 21,
+          "table->desk": 48,
+          "desk->table": 3,
+          "table_desk": 51,
+          "errors": 107,
+          "flips": 6
+        },
+        "shuffled": {
+          "night_stand->dresser": 12.1,
+          "dresser->night_stand": 8.9,
+          "pair": 21.0,
+          "table->desk": 48.85,
+          "desk->table": 3.2,
+          "table_desk": 52.05,
+          "errors": 108.0,
+          "flips": 7.7,
+          "table_desk_min": 51,
+          "table_desk_max": 54
+        },
+        "table_feature_median": {
+          "called_desk": 0.028218567371368408,
+          "called_table": 0.1360115110874176
+        }
+      }
+    },
+    "real-s3": {
+      "val": {
+        "true": {
+          "night_stand->dresser": 7,
+          "dresser->night_stand": 8,
+          "pair": 15,
+          "table->desk": 0,
+          "desk->table": 3,
+          "table_desk": 3,
+          "errors": 28,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 8,
+          "dresser->night_stand": 8,
+          "pair": 16,
+          "table->desk": 0,
+          "desk->table": 4,
+          "table_desk": 4,
+          "errors": 30,
+          "flips": 2
+        },
+        "shuffled": {
+          "night_stand->dresser": 7.3,
+          "dresser->night_stand": 8.05,
+          "pair": 15.35,
+          "table->desk": 0.0,
+          "desk->table": 4.35,
+          "table_desk": 4.35,
+          "errors": 29.85,
+          "flips": 3.0,
+          "table_desk_min": 4,
+          "table_desk_max": 5
+        }
+      },
+      "test": {
+        "true": {
+          "night_stand->dresser": 20,
+          "dresser->night_stand": 9,
+          "pair": 29,
+          "table->desk": 11,
+          "desk->table": 10,
+          "table_desk": 21,
+          "errors": 74,
+          "flips": 0
+        },
+        "median": {
+          "night_stand->dresser": 25,
+          "dresser->night_stand": 9,
+          "pair": 34,
+          "table->desk": 12,
+          "desk->table": 10,
+          "table_desk": 22,
+          "errors": 80,
+          "flips": 6
+        },
+        "shuffled": {
+          "night_stand->dresser": 24.4,
+          "dresser->night_stand": 9.5,
+          "pair": 33.9,
+          "table->desk": 11.15,
+          "desk->table": 9.8,
+          "table_desk": 20.95,
+          "errors": 80.8,
+          "flips": 9.15,
+          "table_desk_min": 19,
+          "table_desk_max": 23
+        },
+        "table_feature_median": {
+          "called_desk": 0.0848696306347847,
+          "called_table": 0.0706651583313942
+        }
+      }
+    }
+  },
+  "saved_directions": {
+    "none-s0": {
+      "val": {
+        "night_stand->dresser": 6,
+        "dresser->night_stand": 10,
+        "pair": 16,
+        "table->desk": 1,
+        "desk->table": 2,
+        "table_desk": 3,
+        "errors": 27
+      },
+      "test": {
+        "night_stand->dresser": 13,
+        "dresser->night_stand": 12,
+        "pair": 25,
+        "table->desk": 29,
+        "desk->table": 6,
+        "table_desk": 35,
+        "errors": 88
+      }
+    },
+    "none-s1": {
+      "val": {
+        "night_stand->dresser": 7,
+        "dresser->night_stand": 8,
+        "pair": 15,
+        "table->desk": 1,
+        "desk->table": 3,
+        "table_desk": 4,
+        "errors": 29
+      },
+      "test": {
+        "night_stand->dresser": 27,
+        "dresser->night_stand": 6,
+        "pair": 33,
+        "table->desk": 18,
+        "desk->table": 10,
+        "table_desk": 28,
+        "errors": 105
+      }
+    },
+    "none-s2": {
+      "val": {
+        "night_stand->dresser": 7,
+        "dresser->night_stand": 10,
+        "pair": 17,
+        "table->desk": 0,
+        "desk->table": 3,
+        "table_desk": 3,
+        "errors": 33
+      },
+      "test": {
+        "night_stand->dresser": 18,
+        "dresser->night_stand": 9,
+        "pair": 27,
+        "table->desk": 19,
+        "desk->table": 8,
+        "table_desk": 27,
+        "errors": 88
+      }
+    },
+    "none-s3": {
+      "val": {
+        "night_stand->dresser": 4,
+        "dresser->night_stand": 10,
+        "pair": 14,
+        "table->desk": 0,
+        "desk->table": 5,
+        "table_desk": 5,
+        "errors": 28
+      },
+      "test": {
+        "night_stand->dresser": 11,
+        "dresser->night_stand": 13,
+        "pair": 24,
+        "table->desk": 24,
+        "desk->table": 8,
+        "table_desk": 32,
+        "errors": 78
+      }
+    },
+    "real-s0": {
+      "val": {
+        "night_stand->dresser": 8,
+        "dresser->night_stand": 7,
+        "pair": 15,
+        "table->desk": 0,
+        "desk->table": 3,
+        "table_desk": 3,
+        "errors": 34
+      },
+      "test": {
+        "night_stand->dresser": 22,
+        "dresser->night_stand": 4,
+        "pair": 26,
+        "table->desk": 23,
+        "desk->table": 4,
+        "table_desk": 27,
+        "errors": 80
+      }
+    },
+    "real-s1": {
+      "val": {
+        "night_stand->dresser": 7,
+        "dresser->night_stand": 6,
+        "pair": 13,
+        "table->desk": 4,
+        "desk->table": 2,
+        "table_desk": 6,
+        "errors": 26
+      },
+      "test": {
+        "night_stand->dresser": 24,
+        "dresser->night_stand": 6,
+        "pair": 30,
+        "table->desk": 55,
+        "desk->table": 3,
+        "table_desk": 58,
+        "errors": 118
+      }
+    },
+    "real-s2": {
+      "val": {
+        "night_stand->dresser": 5,
+        "dresser->night_stand": 8,
+        "pair": 13,
+        "table->desk": 6,
+        "desk->table": 2,
+        "table_desk": 8,
+        "errors": 30
+      },
+      "test": {
+        "night_stand->dresser": 12,
+        "dresser->night_stand": 9,
+        "pair": 21,
+        "table->desk": 49,
+        "desk->table": 3,
+        "table_desk": 52,
+        "errors": 107
+      }
+    },
+    "real-s3": {
+      "val": {
+        "night_stand->dresser": 7,
+        "dresser->night_stand": 8,
+        "pair": 15,
+        "table->desk": 0,
+        "desk->table": 3,
+        "table_desk": 3,
+        "errors": 28
+      },
+      "test": {
+        "night_stand->dresser": 20,
+        "dresser->night_stand": 9,
+        "pair": 29,
+        "table->desk": 11,
+        "desk->table": 10,
+        "table_desk": 21,
+        "errors": 74
+      }
+    },
+    "shuffled-s0": {
+      "val": {
+        "night_stand->dresser": 10,
+        "dresser->night_stand": 8,
+        "pair": 18,
+        "table->desk": 0,
+        "desk->table": 3,
+        "table_desk": 3,
+        "errors": 31
+      },
+      "test": {
+        "night_stand->dresser": 22,
+        "dresser->night_stand": 8,
+        "pair": 30,
+        "table->desk": 24,
+        "desk->table": 7,
+        "table_desk": 31,
+        "errors": 91
+      }
+    },
+    "shuffled-s1": {
+      "val": {
+        "night_stand->dresser": 5,
+        "dresser->night_stand": 10,
+        "pair": 15,
+        "table->desk": 0,
+        "desk->table": 5,
+        "table_desk": 5,
+        "errors": 30
+      },
+      "test": {
+        "night_stand->dresser": 13,
+        "dresser->night_stand": 12,
+        "pair": 25,
+        "table->desk": 28,
+        "desk->table": 8,
+        "table_desk": 36,
+        "errors": 94
+      }
+    },
+    "shuffled-s2": {
+      "val": {
+        "night_stand->dresser": 7,
+        "dresser->night_stand": 10,
+        "pair": 17,
+        "table->desk": 0,
+        "desk->table": 3,
+        "table_desk": 3,
+        "errors": 30
+      },
+      "test": {
+        "night_stand->dresser": 13,
+        "dresser->night_stand": 7,
+        "pair": 20,
+        "table->desk": 28,
+        "desk->table": 5,
+        "table_desk": 33,
+        "errors": 91
+      }
+    },
+    "shuffled-s3": {
+      "val": {
+        "night_stand->dresser": 5,
+        "dresser->night_stand": 10,
+        "pair": 15,
+        "table->desk": 0,
+        "desk->table": 4,
+        "table_desk": 4,
+        "errors": 29
+      },
+      "test": {
+        "night_stand->dresser": 14,
+        "dresser->night_stand": 16,
+        "pair": 30,
+        "table->desk": 34,
+        "desk->table": 5,
+        "table_desk": 39,
+        "errors": 91
+      }
+    }
+  },
+  "radius": {
+    "table/train": {
+      "n": 333,
+      "p10": 19.701660093294755,
+      "median": 32.902317547552784,
+      "p90": 62.5304826311634
+    },
+    "table/val": {
+      "n": 59,
+      "p10": 18.15658044043075,
+      "median": 29.29590722269964,
+      "p90": 52.52729529984031
+    },
+    "table/test": {
+      "n": 100,
+      "p10": 28.86114870649159,
+      "median": 36.43021851250768,
+      "p90": 47.02537539160449
+    },
+    "desk/train": {
+      "n": 170,
+      "p10": 29.67704101394544,
+      "median": 40.090056949834604,
+      "p90": 74.17053688677585
+    },
+    "desk/val": {
+      "n": 30,
+      "p10": 29.44054710592061,
+      "median": 41.60431659948674,
+      "p90": 107.77192861660923
+    },
+    "desk/test": {
+      "n": 86,
+      "p10": 29.196588623602146,
+      "median": 44.21323768382868,
+      "p90": 85.6682295926694
+    },
+    "night_stand/train": {
+      "n": 170,
+      "p10": 16.100281438497856,
+      "median": 19.47624882195602,
+      "p90": 25.816043660251133
+    },
+    "night_stand/val": {
+      "n": 30,
+      "p10": 16.049875816923773,
+      "median": 20.475950144973563,
+      "p90": 47.79750550179678
+    },
+    "night_stand/test": {
+      "n": 86,
+      "p10": 15.916363706435263,
+      "median": 18.618056876957567,
+      "p90": 25.47186318086891
+    },
+    "dresser/train": {
+      "n": 170,
+      "p10": 23.27646107401035,
+      "median": 30.224162519414826,
+      "p90": 39.19070921508535
+    },
+    "dresser/val": {
+      "n": 30,
+      "p10": 20.079425564681237,
+      "median": 32.198775582029334,
+      "p90": 70.95876546750205
+    },
+    "dresser/test": {
+      "n": 86,
+      "p10": 22.49260158672447,
+      "median": 30.179824915361365,
+      "p90": 44.6414970316027
+    }
+  },
+  "extremes": {
+    "smallest": [
+      {
+        "id": "bed_0057",
+        "class": "bed",
+        "split": "train",
+        "radius": 0.1452484499607483
+      },
+      {
+        "id": "dresser_0092",
+        "class": "dresser",
+        "split": "train",
+        "radius": 0.16289113258247054
+      },
+      {
+        "id": "bed_0131",
+        "class": "bed",
+        "split": "val",
+        "radius": 0.33592588683815366
+      }
+    ],
+    "largest": [
+      {
+        "id": "chair_0043",
+        "class": "chair",
+        "split": "val",
+        "radius": 167567.66539836975
+      },
+      {
+        "id": "bed_0204",
+        "class": "bed",
+        "split": "train",
+        "radius": 70794.63156350558
+      },
+      {
+        "id": "bed_0272",
+        "class": "bed",
+        "split": "train",
+        "radius": 58636.31435322312
+      }
+    ]
+  }
+}
