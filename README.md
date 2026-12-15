@@ -2,7 +2,7 @@
 
 (This README and much of the code were written collaboratively with Claude; see [AI and borrowed code](#ai-and-borrowed-code).)
 
-> **Status: HW2.** The HW1 version of this app (the Albemarle County building-footprint viewer, with annotation and a SQLite database) is preserved at the git tag `hw1-submission`.
+> **Status: HW3** (branch `hw3-design`): a design experiment on the HW2 PointNet; see [HW3](#hw3-giving-pointnet-back-the-size-that-normalization-removes). The HW2 submission is preserved at the git tag `hw2-submission`, and the HW1 version of this app (the Albemarle County building-footprint viewer, with annotation and a SQLite database) at `hw1-submission`.
 
 ## Description
 
@@ -43,7 +43,7 @@ Writes `data/manifest.csv` (one row per mesh: `id, class_name, label, split, sou
 Shared by training and the backend, so the model sees the same preprocessing at prediction time as in training.
 
 - **`load_mesh`:** loads an OFF file with trimesh and drops vertices no face uses. All 4,899 files load without errors.
-- **`normalize`:** centers the mesh on its bounding-box center and scales so the farthest vertex is at distance 1.
+- **`normalize`:** centers the mesh on its bounding-box center and scales so the farthest vertex is at distance 1. The center and radius come from `center_radius`, which HW3 also uses to recover each object's original size.
   - The bounding-box center depends only on the object's extremes. A vertex average would be pulled toward densely modeled parts, such as a curved chair back next to legs made of a few vertices.
   - The farthest vertex gives the exact radius of the surface. Distance from a point is convex, so its maximum over a triangle is at a corner.
 - **`sample_points`:** draws points uniformly from the surface.
@@ -200,12 +200,136 @@ Train accuracy is from a separate eval-mode pass with the restored weights. Bala
 - **PointNet clears the shallow benchmark:** test error 9.7% vs. 13.0% for logistic regression, a 3.3-point gain, roughly two to three standard errors. (This is rough: both models are scored on the same test objects, so a paired comparison would be the precise test.)
 - **The VoxelMLP ties logistic regression on test** (0.870 vs. 0.870), even though it led on validation (0.947 vs. 0.910). It overfits: training loss falls to about 0.01 while validation loss turns upward after epoch 12, and early stopping keeps the best epoch. Its validation score is also the best point of a noisy curve, which makes it optimistic.
 - **PointNet overfits less** (training loss stays around 0.06–0.08), but its validation loss is jagged from epoch to epoch.
-- **Where PointNet goes wrong:** 88 errors on 908 test objects. Two confusions account for 54 of them.
+- **Where PointNet goes wrong:** 88 errors on 908 test objects. Two confusions account for 60 of them.
   - **Table → desk (29) and desk → table (6).** Table has the lowest recall, 0.71.
-  - **Dresser ↔ night stand (12 and 13).** Both are boxes with drawers that differ mainly in size, and normalizing every object to the unit sphere removes absolute size; only proportions remain.
+  - **Dresser ↔ night stand (12 and 13).** Both are boxes with drawers, and normalizing every object to the unit sphere removes absolute size; only proportions remain. HW3 measures how much size separates them and tests giving it back.
   - Every other class has recall of at least 0.94.
 - **The two models share most of their table errors:** of the 100 test tables, the MLP gets 42 wrong and PointNet 29, and 23 of those are wrong for both. Most of PointNet's table errors are also MLP errors, despite different inputs and architectures, which suggests the hardest tables are genuinely desk-like rather than exposing one model's weakness (an interpretation, not a test).
 - **Probabilities are confidences, not calibrated probabilities.** For example, on `table_0398` both models predict desk, with 80% (MLP) and 91% (PointNet).
+
+## HW3: giving PointNet back the size that normalization removes
+
+HW3 asks for one deliberate change to the HW2 model, motivated by a hypothesis, tested against that model with everything else held fixed, plus an experiment that helps explain the result. Everything here is on branch `hw3-design`; the full decision log is in `claude/hw3-decisions.md` in the course project.
+
+### Task and dataset
+
+Unchanged from HW2: 10-class classification of ModelNet10 meshes, with the same manifest and split (train 3,392 / val 599 / test 908), the same 1,024 stored points per object, and the same training settings. Decisions are made on validation; test is evaluated once per run and was looked at only after the validation verdict was committed.
+
+### Baseline
+
+The HW2 vanilla PointNet (section 5), unchanged: no T-Nets, no augmentation, the same 1,024 points every epoch. Level 1: test accuracy 0.903, validation 0.955.
+
+![Baseline PointNet with the HW3 scale input](results/figures/hw3_architecture.png)
+
+### The limitation and the hypothesis
+
+<!-- Sabine: rewrite this subsection in your own words before submitting (HW3 §7: the design decision and its justification must be your own). -->
+
+- **Where the errors are.** Two confusions cause 60 of PointNet's 88 test errors. On validation, night stand ↔ dresser alone is 16 of 27 errors (6 + 10).
+- **What normalization removes.** `normalize` divides every object by its radius, so the network never sees absolute size. Before normalization, training-set night stands have a median radius of 19.5 and dressers 30.2 (10th–90th percentiles 16.1–25.8 vs. 23.3–39.2; `training/raw_scale.py`).
+- **Size separates that pair better than the shape ratio that survives normalization.** A single cutoff on log radius, chosen on train, scores 0.767 balanced accuracy on the 60 validation night stands and dressers; the same cutoff on height ÷ radius scores 0.533, about chance. The baseline gets at most 0.73 of those 60 right (plain accuracy, so not an exact comparison). Table and desk sizes overlap, so size shouldn't help there.
+- **The PointNet paper** lists rotation and translation as examples of invariances (§4.2); scale invariance comes from its preprocessing ("normalize them into a unit sphere", §5.1), not from a stated principle.
+- **Hypothesis:** giving PointNet each object's size alongside the normalized shape will reduce night stand ↔ dresser confusion without hurting other classes.
+- **Predicted failure modes, written before running:**
+  1. **Mixed units.** ModelNet is CAD from many websites; radii range from 0.145 to 168,000. The network could learn a file's units rather than the object's size.
+  2. **Ignored input.** One number beside 1,024 shape features may get almost no weight (the paper's supplement, §F, shows the global feature's width matters).
+  3. **No change for table/desk.** Their sizes overlap.
+- **ModelNet defines no class boundaries.** Labels came from search results checked by yes/no answers on thumbnails, so some confusions may be label ambiguity rather than model error.
+
+### The modification
+
+- **The scale feature.** Each object's raw radius (`training/build_scales.py` → `data/points/scales.npz`, matched to the point files by id) is log-transformed, then mapped to a standard normal quantile by its rank among the training objects (`src/shapes/scale.py`). Rank, not mean and standard deviation, because a handful of files in very different units would otherwise set the scale for everyone. The map is fit on train only and stored in each checkpoint.
+- **Where it enters.** A 512 × 1 weight times the feature is added to the output of the first head layer (FC 1024 → 512, before its batch norm), which is the same as giving that layer a 1,025th input. Shape processing is untouched.
+- **Initialized at zero and created last,** so no random numbers are drawn: for the same seed, every other weight, the dropout masks and the batch order match the baseline, and at the first step the model *is* the baseline.
+- **`train.py --scale {none,real,shuffled}`** (PointNet only; default `none`, which reproduces level 1 exactly).
+  - `real`: each object gets its own size.
+  - `shuffled` (the control): the same feature values, randomly reassigned across objects of all classes and re-shuffled every epoch. Same extra input, same extra weight, no information about the object. If `real` helps and `shuffled` doesn't, the gain came from size, not from adding an input.
+
+### Experimental design
+
+- **Three conditions × four seeds (0–3), paired by seed.** Seed 0 of `none` is exactly the HW2 model.
+- **Decision rule, agreed before any run:** it worked if `real` has fewer night stand ↔ dresser validation errors than **both** `shuffled` and `none` **in all four seeds** (ties count as losses), and its mean number of other validation errors rises by no more than the baseline's own seed-to-seed range.
+- The rule is deliberately strict and has low power: a real but small effect can fail it.
+- **Follow-up (exploratory, after the verdict):** 16 more seeds (4–19), with two questions written down before running and judged on those seeds only.
+
+### Running the experiments
+
+From the repo root, after the setup and data steps in [Running](#running):
+
+```bash
+uv run python training/build_scales.py
+uv run python training/raw_scale.py
+uv run python training/hw3_runs.py
+uv run python training/hw3_summary.py
+uv run python training/hw3_summary.py --show-test
+uv run python training/hw3_analysis.py
+uv run python training/hw3_runs.py --seeds 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+uv run python training/hw3_followup.py
+uv run python training/hw3_figures.py
+```
+
+- `build_scales.py` measures every object's raw radius (about a minute); `raw_scale.py` prints the per-class size table and the single-cutoff check (train and validation only).
+- `hw3_runs.py` trains the 12 runs into `runs/hw3/<condition>-s<seed>/` (about 50 s each on an RTX 4080 laptop GPU). It skips finished runs and refuses to reuse a half-finished folder.
+- `hw3_summary.py` prints the validation table and applies the rule (seeds 0–3 only); `--show-test` adds test. `hw3_analysis.py` re-scores the `real` models with their size input switched off or shuffled (no retraining). `hw3_followup.py` answers the follow-up questions on seeds 4–19.
+- Results are written to `results/hw3_summary.json`, `hw3_analysis.json`, `hw3_followup.json`; figures to `results/figures/hw3_*.png`. `runs/` is gitignored.
+
+### Main results
+
+**1. The rule was not met.** `real` beat `shuffled` and `none` in 3 of 4 seeds each; seed 3 tied `shuffled` (15 vs. 15) and lost to `none` (15 vs. 14). The guardrail on other errors was met.
+
+| Seeds 0–3, validation (means) | none | real | shuffled |
+|---|---|---|---|
+| Night stand ↔ dresser errors | 15.5 | 14.0 | 16.25 |
+| Dresser → night stand | 9.5 | 7.25 | 9.5 |
+| Night stand → dresser | 6.0 | 6.75 | 6.75 |
+| Other errors | 13.75 | 15.5 | 13.75 |
+| Accuracy | 0.951 | 0.951 | 0.950 |
+
+The small reduction was all in dressers called night stands, and the baseline's own seed-to-seed range (14–17) was as large as the effect.
+
+**2. Test, viewed after the verdict, showed no reliable gain** on the pair for seeds 0–3 (means 27.25 / 26.5 / 26.25), and an unexpected one: two `real` runs called 55 and 49 test tables desks (baseline, same seeds: 18–29). So predicted failure 3 ("no change for table/desk") was wrong.
+
+**3. The models barely use size.** Re-scoring each `real` model with its size input switched off changes under 1% of predictions (1–6 of 599 validation, 3–9 of 908 test). Where size is used it points the right way: removing it never lowers night stand ↔ dresser errors and adds up to 5. Predicted failure 2, mostly confirmed.
+- **The table/desk spike is not caused by size at prediction time:** with size switched off, those two models still call 55 and 48 tables desks, and the misclassified tables have the same size feature as correctly classified ones.
+- **Test tables are sized differently from training and validation tables** (raw-radius 10th percentile 28.9 vs. 19.7 and 18.2), which is part of why validation, drawn from ModelNet's training set, never showed the table/desk problem.
+- **Mixed units, named:** the smallest radii are `bed_0057` (0.145) and `dresser_0092` (0.163), the largest `chair_0043` (168,000). The rank map makes `dresser_0092` the smallest dresser in the data (predicted failure 1).
+
+**4. Follow-up, 16 new seeds (exploratory).**
+
+| Seeds 4–19 (means) | none | real | shuffled |
+|---|---|---|---|
+| Validation night stand ↔ dresser errors | 14.4 | 14.7 | 15.0 |
+| Test night stand ↔ dresser errors | 31.1 | 24.4 | 27.3 |
+| Runs with > 34 test table → desk errors | 3 of 16 | 2 of 16 | 3 of 16 |
+| Test accuracy | 0.896 | 0.904 | 0.897 |
+
+- The table/desk spikes appear in every condition at similar rates, so they look like chance, not an effect of size. The two seed 0–3 spikes (55, 49) remain the largest values in all 60 runs.
+- On test, `real` has fewer pair errors than `none` in 14 of 16 seeds (never more), but `shuffled` also beats `none`, so about half of that gain comes from adding an input at all. The part due to size itself (`real` vs. `shuffled`) is about 3 of 172 test night stands and dressers per run, lower in 10 of 16 seeds. Validation shows no difference.
+
+![Per-run errors by condition](results/figures/hw3_results.png)
+
+![Training curves for all 60 runs](results/figures/hw3_curves.png)
+
+- **Training behaved the same in all three conditions:** training loss falls steadily, validation loss is jagged (single-epoch spikes up to about 1.2), and the epoch early stopping keeps varies widely (8 to 34 in seeds 0–3). The scale input adds 512 parameters (811,914 → 812,426); per-run training times were similar across conditions (33–66 s).
+
+### What I learned
+
+<!-- Sabine: rewrite in your own words before submitting. -->
+
+- A feature that separates two classes on its own (size: 0.77 balanced accuracy) can still do almost nothing inside a network that gives it one input among 1,025.
+- The control mattered: without `shuffled`, the follow-up's test gain over the baseline (about 6.6 errors per run) would have been credited to size, when about half of it comes from adding any input.
+- Validation and test disagree in this dataset. Validation comes from ModelNet's training files and test from its separate test files, which differ (test tables are sized differently), so a model picked on validation can hide a weakness that only test shows.
+- Four seeds were too few to see an effect of this size; the seed-to-seed spread was as large as the effect.
+- **Next:** give size more capacity than one number, e.g. binned log radius with a learned embedding, which could also learn that extreme sizes mean "units unreliable". Table vs. desk looks like a structural problem (drawers, local shape), better suited to models that look at local neighborhoods.
+
+### Files added or changed for HW3
+
+- `src/shapes/pointcloud.py` (`center_radius`), `src/shapes/scale.py` (radius loading, rank-to-normal map), `src/shapes/model.py` (`use_scale`, `scale_weight`)
+- `training/train.py` (`--scale`, validation confusion matrix in the results), `training/build_scales.py`, `training/raw_scale.py`
+- `training/hw3_runs.py`, `hw3_summary.py`, `hw3_analysis.py`, `hw3_followup.py`, `hw3_figures.py`
+- `results/hw3_summary.json`, `hw3_analysis.json`, `hw3_followup.json`, `results/figures/hw3_*.png`
+- The app (backend and Train form) doesn't know about `--scale` yet; its runs default to `none`.
+
 
 ## Features implemented
 
@@ -227,6 +351,8 @@ Train accuracy is from a separate eval-mode pass with the restored weights. Bala
 - [x] Explore / Train navigation
 - [x] Interactive Training form
 - [x] Training Monitor (live loss and accuracy curves, final train/val/test metrics, test confusion matrix and recall, past runs)
+- [x] HW3: per-object size feature (rank-mapped log radius) as an optional PointNet input, with a shuffled control
+- [x] HW3: 3 conditions × 4 seeds with a decision rule fixed before running, failure analysis, and a 16-seed follow-up
 
 **Annotation:** yes. Each object's label can be reviewed (ok / wrong with the correct class / ambiguous), with a mesh-problem flag and a note; every review is kept.
 **Backend/database:** yes. FastAPI serves objects, meshes, predictions, reviews, and training runs; label reviews are stored in SQLite (`backend/reviews.db`, gitignored), and each training run keeps a record in `runs/<id>/run.json`.
@@ -308,6 +434,7 @@ The backend creates `backend/reviews.db` the first time it starts. Delete the fi
 ## AI and borrowed code
 
 - Code in this repository was written collaboratively with Claude (Anthropic). Claude drafted code section by section with explanations; I reviewed it, ran it, and checked each section's output before moving on. Design decisions were discussed and made together. TODO: refine this statement before submitting.
+- **HW3:** Claude brainstormed candidate limitations and wrote the code and analysis scripts; I chose the limitation (size, from my own confusion matrix and measurements), the design (scale beside the shape, the rank transform, the shuffled control, four seeds, the decision rule), and ran every check and experiment. TODO: refine before submitting.
 - **PointNet** was implemented from the paper's description (Fig. 2 and Appendix C), not adapted from the authors' code.
 - TODO: list any code adapted from my earlier coursework (DS6050) or other sources.
 
