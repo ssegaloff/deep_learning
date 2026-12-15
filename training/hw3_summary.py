@@ -39,12 +39,15 @@ def load_runs(root: Path) -> dict[tuple[str, int], dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("runs/hw3"))
+    # the rule was agreed for seeds 0-3; runs/hw3 now also holds the follow-up (4-19), which must never enter the verdict
+    # or overwrite its record, so the seeds are fixed here rather than taken from whatever folders exist
+    parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     parser.add_argument("--out", type=Path, default=Path("results/hw3_summary.json"))
     # off by default, so test numbers can't be seen before the val decision is made and written down
     parser.add_argument("--show-test", action="store_true")
     args = parser.parse_args()
 
-    runs = load_runs(args.root)
+    runs = {k: v for k, v in load_runs(args.root).items() if k[1] in args.seeds}
     # a seed counts only with all three conditions: the rule compares conditions within a seed
     seeds = sorted({s for _, s in runs if all((c, s) in runs for c in CONDITIONS)})
     if not seeds:
@@ -81,20 +84,20 @@ def main() -> None:
     spread = max(none_other) - min(none_other)
     other_increase = statistics.mean(real_other) - statistics.mean(none_other)
     pair_ok = all(beats["shuffled"]) and all(beats["none"])
-    acc_ok = other_increase <= spread
+    non_target_ok = other_increase <= spread
     print()
     print(f"real < shuffled on pair errors: {sum(beats['shuffled'])} of {len(seeds)} seeds")
     print(f"real < none     on pair errors: {sum(beats['none'])} of {len(seeds)} seeds")
     print(f"mean non-target val errors: none {statistics.mean(none_other):.2f}, real {statistics.mean(real_other):.2f} "
           f"(change {other_increase:+.2f}; none's range {spread})")
-    criteria = f"pair criterion {'met' if pair_ok else 'not met'}; non-target criterion {'met' if acc_ok else 'not met'}"
+    criteria = f"pair criterion {'met' if pair_ok else 'not met'}; non-target criterion {'met' if non_target_ok else 'not met'}"
     # the rule was agreed for exactly 4 seeds; a partial batch gets no verdict-looking line, so it can't be quoted as one
     if len(seeds) != 4:
         print(f"RULE: NOT EVALUATED ({len(seeds)} of 4 seeds complete; so far: {criteria})")
     else:
-        print(f"RULE: {'MET' if pair_ok and acc_ok else 'NOT MET'}  ({criteria})")
+        print(f"RULE: {'MET' if pair_ok and non_target_ok else 'NOT MET'}  ({criteria})")
 
-    summary = {"seeds": seeds, "rule": {"evaluated": len(seeds) == 4, "pair_criterion": pair_ok, "non_target_criterion": acc_ok,
+    summary = {"seeds": seeds, "rule": {"evaluated": len(seeds) == 4, "pair_criterion": pair_ok, "non_target_criterion": non_target_ok,
                                         "real_beats_shuffled": beats["shuffled"], "real_beats_none": beats["none"],
                                         "mean_non_target_increase": other_increase, "none_non_target_range": spread},
                "runs": {f"{c}-s{s}": rows[c, s] for c, s in rows}}

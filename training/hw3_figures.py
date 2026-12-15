@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 
 CONDITIONS = ("none", "real", "shuffled")
 # categorical slots 1-3 of the dataviz reference palette, in fixed order; validated all-pairs on a white surface
@@ -126,8 +127,16 @@ def curves(runs: dict, seeds: list[int], out: Path) -> None:
                               markeredgecolor="#ffffff", markeredgewidth=0.8)
         axes[0, col].set_title(f"{c}  ({len(seeds)} runs)", fontsize=10, color=INK, loc="left")
         axes[1, col].set_xlabel("epoch")
+    # log scale on val loss: one run spikes to ~1.2, which on a linear axis squeezes every other curve into the bottom third;
+    # a log axis keeps all the data visible instead of clipping that point
+    for ax in axes[1]:
+        ax.set_yscale("log")
+        # plain numbers at round losses, not matplotlib's "4 x 10^-1" log labels; minor ticks unlabeled
+        ax.yaxis.set_major_locator(FixedLocator([0.1, 0.15, 0.2, 0.3, 0.5, 0.8, 1.2]))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
     axes[0, 0].set_ylabel("train loss\n(running mean, dropout on)")
-    axes[1, 0].set_ylabel("val loss\n(dot = epoch kept)")
+    axes[1, 0].set_ylabel("val loss, log scale\n(dot = epoch kept)")
     fig.suptitle("Training curves, seeds 0–19 (one line per run)", x=0.01, ha="left", fontsize=11, fontweight="bold")
     fig.tight_layout()
     fig.savefig(out, dpi=200)
@@ -157,9 +166,8 @@ def results(runs: dict, seeds: list[int], out: Path) -> None:
                 m = statistics.mean(follow)
                 ax.plot([i + 0.02, i + 0.22], [m, m], color=INK, linewidth=2, zorder=4)
         if "table" in title:
+            # named in the shared legend: beside the line it sat on data points, and in the title it was cut off on legion's font
             ax.axhline(SPIKE, color=INK_2, linewidth=1, linestyle="--", zorder=1)
-            # named in the title, not beside the line, where it would sit on data points
-            title = f"{title} (dashed: > {SPIKE} = spike, Q1)"
         ax.set_xticks(range(len(CONDITIONS)), CONDITIONS)
         ax.set_xlim(-0.5, 2.5)
         ax.set_title(title, fontsize=10, color=INK, loc="left")
@@ -171,8 +179,9 @@ def results(runs: dict, seeds: list[int], out: Path) -> None:
         Line2D([], [], marker="o", linestyle="", markersize=6, markerfacecolor="#ffffff", markeredgecolor=INK_2,
                markeredgewidth=1.5, label="seeds 4–19 (follow-up, exploratory)"),
         Line2D([], [], color=INK, linewidth=2, label="mean, seeds 4–19"),
+        Line2D([], [], color=INK_2, linewidth=1, linestyle="--", label=f"table→desk > {SPIKE}: spike (Q1)"),
     ]
-    fig.legend(handles=legend, loc="lower center", ncol=3, fontsize=9, bbox_to_anchor=(0.5, -0.01))
+    fig.legend(handles=legend, loc="lower center", ncol=4, fontsize=9, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("Per-run errors by condition", x=0.01, ha="left", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(out, dpi=200)

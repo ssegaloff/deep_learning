@@ -7,7 +7,7 @@ No retraining. For every runs/hw3/real-s<seed>/pointnet.pt, val and test are sco
             the scale term present, so part of any change can come from that shift rather than from lost size information
   shuffled  the true features permuted across objects, averaged over N_SHUFFLES permutations: realistic values, detached
             from their objects; no batch norm caveat, since the values have the trained distribution
-Then the saved error directions of all 12 runs are listed, raw radii of the four classes involved are compared across
+Then the saved error directions of every run in --seeds are listed, raw radii of the four classes involved are compared across
 splits, and the radius extremes are named.
 """
 
@@ -56,6 +56,9 @@ def error_counts(cm: np.ndarray, classes: list[str]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path("runs/hw3"))
+    # seeds 0-3, the runs this analysis was written for and reported on; runs/hw3 also holds the follow-up (4-19),
+    # and without this a rerun would analyze all of them and overwrite results/hw3_analysis.json with a different scope
+    parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     parser.add_argument("--points-dir", type=Path, default=Path("data/points"))
     parser.add_argument("--manifest-dir", type=Path, default=Path("data"))
     parser.add_argument("--out", type=Path, default=Path("results/hw3_analysis.json"))
@@ -72,9 +75,9 @@ def main() -> None:
         data[split] = {"ids": ids, "y": y, "points": torch.from_numpy(X).to(device),
                        "log_r": np.log(radii_for(ids, radius_by_id))}
 
-    runs = sorted(args.root.glob("real-s*/pointnet.pt"))
-    if not runs:
-        sys.exit(f"no real-s*/pointnet.pt under {args.root}")
+    runs = [args.root / f"real-s{s}" / "pointnet.pt" for s in args.seeds]
+    if missing := [p for p in runs if not p.exists()]:
+        sys.exit(f"missing checkpoints: {', '.join(str(p) for p in missing)}")
     report = {"runs": {}}
     print("scale replaced at evaluation; 'flips' = predictions that differ from the true-scale pass")
     print(f"shuffled rows are means over {N_SHUFFLES} permutations; [min-max] of table/desk errors beside them")
@@ -142,12 +145,12 @@ def main() -> None:
                 print(f"  {split} tables called desk: {int(wrong.sum())}, median scale feature "
                       f"{np.median(true_feat[wrong]):+.2f} vs {np.median(true_feat[right]):+.2f} for tables called table")
 
-    # error directions for all 12 runs, from the saved confusion matrices (no model needed): is real's table/desk spike one-way?
+    # error directions for every run in --seeds, from the saved confusion matrices (no model needed): is real's spike one-way?
     print("\nsaved error directions, all runs (val | test)")
     print(f"{'run':12s} {'ns->dr':>6s} {'dr->ns':>6s} {'tbl->dsk':>8s} {'dsk->tbl':>8s} | "
           f"{'ns->dr':>6s} {'dr->ns':>6s} {'tbl->dsk':>8s} {'dsk->tbl':>8s}")
     report["saved_directions"] = {}
-    for jpath in sorted(args.root.glob("*-s*/pointnet.json")):
+    for jpath in [args.root / f"{c}-s{s}" / "pointnet.json" for c in ("none", "real", "shuffled") for s in args.seeds]:
         r = json.loads(jpath.read_text())
         v = error_counts(np.array(r["val_confusion_matrix"]), r["classes"])
         t = error_counts(np.array(r["confusion_matrix"]), r["classes"])

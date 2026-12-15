@@ -15,6 +15,10 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     parser.add_argument("--root", type=Path, default=Path("runs/hw3"))
     args = parser.parse_args()
+    # train.py's --points-dir and --meta defaults are relative to the working directory: from anywhere else every run
+    # would fail inside its own log, one at a time, so check once here and say what to do
+    if not Path("data/meta.json").exists():
+        sys.exit("run this from the repo root (data/meta.json not found here)")
 
     total = len(args.seeds) * len(CONDITIONS)
     done = 0

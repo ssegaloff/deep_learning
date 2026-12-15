@@ -50,7 +50,8 @@ def main() -> None:
             sys.exit(f"{d.name}: json says scale={r['config'].get('scale')}, seed={r['config']['seed']}")
         runs[m.group(1), int(m.group(2))] = r
     # only seeds with all three conditions: Q2 compares conditions within a seed, and Q1 needs equal counts per condition
-    seeds = [s for s in args.seeds if all((c, s) in runs for c in CONDITIONS)]
+    # sorted, so the printed "first..last" range is right even if seeds were given out of order
+    seeds = sorted(s for s in args.seeds if all((c, s) in runs for c in CONDITIONS))
     missing = sorted(set(args.seeds) - set(seeds))
     if not seeds:
         sys.exit(f"no requested seed has all three conditions under {args.root}")
