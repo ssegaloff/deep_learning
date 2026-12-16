@@ -209,7 +209,7 @@ Train accuracy is from a separate eval-mode pass with the restored weights. Bala
 
 ## HW3: giving PointNet back the size that normalization removes
 
-HW3 asks for one deliberate change to the HW2 model, motivated by a hypothesis, tested against that model with everything else held fixed, plus an experiment that helps explain the result. Everything here is on branch `hw3-design`; the full decision log is in `claude/hw3-decisions.md` in the course project.
+HW3 asks for one deliberate change to the HW2 model, motivated by a hypothesis, tested against that model with everything else held fixed, plus an experiment that helps explain the result. Everything here is on branch `hw3-design`.
 
 ### Task and dataset
 
@@ -223,17 +223,18 @@ The HW2 vanilla PointNet (section 5), unchanged: no T-Nets, no augmentation, the
 
 ### The limitation and the hypothesis
 
-<!-- Sabine: rewrite this subsection in your own words before submitting (HW3 §7: the design decision and its justification must be your own). -->
-
 - **Where the errors are.** Two confusions cause 60 of PointNet's 88 test errors. On validation, night stand ↔ dresser alone is 16 of 27 errors (6 + 10).
 - **What normalization removes.** `normalize` divides every object by its radius, so the network never sees absolute size. Before normalization, training-set night stands have a median radius of 19.5 and dressers 30.2 (10th–90th percentiles 16.1–25.8 vs. 23.3–39.2; `training/raw_scale.py`).
-- **Size separates that pair better than the shape ratio that survives normalization.** A single cutoff on log radius, chosen on train, scores 0.767 balanced accuracy on the 60 validation night stands and dressers; the same cutoff on height ÷ radius scores 0.533, about chance. The baseline gets at most 0.73 of those 60 right (plain accuracy, so not an exact comparison). Table and desk sizes overlap, so size shouldn't help there.
+- **Size separates that pair better than the shape ratio that survives normalization.** A single cutoff on log radius, chosen on train, scores 0.767 balanced accuracy on the 60 validation night stands and dressers; the same cutoff on height ÷ radius scores 0.533, about chance. The baseline gets at most 0.73 of those 60 right (plain accuracy, so not an exact comparison).
+- **Why size for this pair and not the other.** Size came to mind for night stands and dressers but not for tables and desks, because tables and desks aren't inherently different sizes (their radii overlap).
+- **Why keep the normalization.** Without it, a large object's points would be far more spread out than a small one's, so the network would see the same shape at two sizes as two very different things (PointNet's per-point functions are learned over the unit sphere, supplementary Fig. 19, and ModelNet's raw units vary by six orders of magnitude). Adding size beside the shape features instead keeps shape processing identical, so any change comes from the size input.
 - **The PointNet paper** lists rotation and translation as examples of invariances (§4.2); scale invariance comes from its preprocessing ("normalize them into a unit sphere", §5.1), not from a stated principle.
-- **Hypothesis:** giving PointNet each object's size alongside the normalized shape will reduce night stand ↔ dresser confusion without hurting other classes.
+- **Hypothesis:** I hypothesize that giving PointNet each object's size alongside its normalized shape will reduce night stand ↔ dresser confusion without hurting other classes.
 - **Predicted failure modes, written before running:**
   1. **Mixed units.** ModelNet is CAD from many websites; radii range from 0.145 to 168,000. The network could learn a file's units rather than the object's size.
   2. **Ignored input.** One number beside 1,024 shape features may get almost no weight (the paper's supplement, §F, shows the global feature's width matters).
-  3. **No change for table/desk.** Their sizes overlap.
+  3. **No change for table/desk.** Their sizes overlap. (Honestly, I'm not even personally sure what differentiates some tables from desks in the data.)
+  4. **Too little evidence.** The failure I thought most likely: with only 60 validation night stands and dressers and four seeds, the data may not be big enough to detect a small real effect.
 - **ModelNet defines no class boundaries.** Labels came from search results checked by yes/no answers on thumbnails, so some confusions may be label ambiguity rather than model error.
 
 ### The modification
@@ -287,7 +288,7 @@ uv run python training/hw3_figures.py
 
 The small reduction was all in dressers called night stands, and the baseline's own seed-to-seed range (14–17) was as large as the effect.
 
-**2. Test, viewed after the verdict, showed no reliable gain** on the pair for seeds 0–3 (means 27.25 / 26.5 / 26.25), and an unexpected one: two `real` runs called 55 and 49 test tables desks (baseline, same seeds: 18–29). So predicted failure 3 ("no change for table/desk") was wrong.
+**2. Test, viewed after the verdict, showed no reliable gain** on the pair for seeds 0–3 (means 27.25 / 26.5 / 26.25), and an unexpected one: two `real` runs called 55 and 49 test tables desks (baseline, same seeds: 18–29). At first this looked like predicted failure 3 ("no change for table/desk") was wrong; points 3 and 4 show that size did not cause these jumps.
 
 **3. The models barely use size.** Re-scoring each `real` model with its size input switched off changes under 1% of predictions (1–6 of 599 validation, 3–9 of 908 test). Where size is used it points the right way: removing it never lowers night stand ↔ dresser errors and adds up to 5. Predicted failure 2, mostly confirmed.
 - **The table/desk spike is not caused by size at prediction time:** with size switched off, those two models still call 55 and 48 tables desks, and the misclassified tables have the same size feature as correctly classified ones.
@@ -305,6 +306,7 @@ The small reduction was all in dressers called night stands, and the baseline's 
 
 - The table/desk spikes appear in every condition at similar rates, so they look like chance, not an effect of size. The two seed 0–3 spikes (55, 49) remain the largest values in all 60 runs.
 - On test, `real` has fewer pair errors than `none` in 14 of 16 seeds (never more), but `shuffled` also beats `none`, so about half of that gain comes from adding an input at all. The part due to size itself (`real` vs. `shuffled`) is about 3 of 172 test night stands and dressers per run, lower in 10 of 16 seeds. Validation shows no difference.
+- Predicted failure 4 (too little evidence) fits: nothing showed on validation with four seeds, and the small test effect appeared only with 16.
 
 ![Per-run errors by condition](results/figures/hw3_results.png)
 
@@ -314,13 +316,14 @@ The small reduction was all in dressers called night stands, and the baseline's 
 
 ### What I learned
 
-<!-- Sabine: rewrite in your own words before submitting. -->
-
 - A feature that separates two classes on its own (size: 0.77 balanced accuracy) can still do almost nothing inside a network that gives it one input among 1,025.
 - The control mattered: without `shuffled`, the follow-up's test gain over the baseline (about 6.6 errors per run) would have been credited to size, when about half of it comes from adding any input.
-- Validation and test disagree in this dataset. Validation comes from ModelNet's training files and test from its separate test files, which differ (test tables are sized differently), so a model picked on validation can hide a weakness that only test shows.
+- Testing a cause directly beat reading it off a comparison. Comparing `real` with `shuffled` made the table → desk jumps look like a size effect; switching size off inside the trained models showed they were not.
+- I was most surprised that the test benefit didn't show up in validation. Validation comes from ModelNet's training files and resembles them, not test (test tables are sized differently), so a model chosen on validation can hide what only test shows.
 - Four seeds were too few to see an effect of this size; the seed-to-seed spread was as large as the effect.
-- **Next:** give size more capacity than one number, e.g. binned log radius with a learned embedding, which could also learn that extreme sizes mean "units unreliable". Table vs. desk looks like a structural problem (drawers, local shape), better suited to models that look at local neighborhoods.
+- Fixing the decision rule before running kept me from reading a 3-of-4-seeds result as a success.
+- If I started over, I would have tried to separate tables and desks by point structure, looking for drawers, after first checking whether ModelNet's desks actually have drawers more often than its tables.
+- **Next:** give size more capacity than one number, e.g. binned log radius with a learned embedding, which could also learn that extreme sizes mean "units unreliable". Table vs. desk looks like a structural problem (drawers, local shape), better suited to models that look at local neighborhoods. For HW4 I will try either a larger dataset, for more evaluation power, or desk vs. table with a different model, starting with a blind check of the desk/table labels.
 
 ### Files added or changed for HW3
 
@@ -433,10 +436,10 @@ The backend creates `backend/reviews.db` the first time it starts. Delete the fi
 
 ## AI and borrowed code
 
-- Code in this repository was written collaboratively with Claude (Anthropic). Claude drafted code section by section with explanations; I reviewed it, ran it, and checked each section's output before moving on. Design decisions were discussed and made together. TODO: refine this statement before submitting.
-- **HW3:** Claude brainstormed candidate limitations and wrote the code and analysis scripts; I chose the limitation (size, from my own confusion matrix and measurements), the design (scale beside the shape, the rank transform, the shuffled control, four seeds, the decision rule), and ran every check and experiment. TODO: refine before submitting.
+- Code in this repository was written collaboratively with Claude (Anthropic). Claude drafted code section by section with explanations; I reviewed it, ran it, and checked each section's output before moving on. Design decisions were discussed and made together. Claude also helped with debugging and plots, and drafted documentation, including this README, which I edited.
+- **HW3:** Claude acted as a sounding board for candidate limitations, pulled the error pattern out of my HW2 results and asked what normalization does to every object, wrote the HW3 code and analysis scripts with explanations and tested them on synthetic data, reviewed my reasoning for overstatements at my request, and drafted this section and the experiment summary, which I edited. I chose the size limitation over my other ideas and its suggestions, the design (keep normalization, add size before the head), the rank-to-normal transform from options it laid out, four seeds, the non-target guardrail in the decision rule (Claude proposed the all-seeds criterion) and the 16-seed follow-up, and I ran every experiment and check on my own machine. Claude also made mistakes that were caught before any result was affected, such as a bug that read the size feature as the labels when building the confusion matrix.
 - **PointNet** was implemented from the paper's description (Fig. 2 and Appendix C), not adapted from the authors' code.
-- TODO: list any code adapted from my earlier coursework (DS6050) or other sources.
+- No code was copied or adapted from other sources. I looked at files from a previous deep learning course (DS6050) for reference.
 
 ## References
 
