@@ -316,9 +316,9 @@ The small reduction was all in dressers called night stands, and the baseline's 
 
 ### What I learned
 
-- A feature that separates two classes on its own (size: 0.77 balanced accuracy) can still do almost nothing inside a network that gives it one input among 1,025.
+- A feature that separates two classes on its own (size: 0.77 balanced accuracy) can still have only a small effect inside a network that gives it one input among 1,025.
 - The control mattered: without `shuffled`, the follow-up's test gain over the baseline (about 6.6 errors per run) would have been credited to size, when about half of it comes from adding any input.
-- Testing a cause directly beat reading it off a comparison. Comparing `real` with `shuffled` made the table → desk jumps look like a size effect; switching size off inside the trained models showed they were not.
+- Testing a cause directly beat reading it off a comparison. Comparing `real` with `shuffled` made the table → desk jumps look like a size effect; switching size off inside the trained models showed size wasn't causing them at prediction time.
 - I was most surprised that the test benefit didn't show up in validation. Validation comes from ModelNet's training files and resembles them, not test (test tables are sized differently), so a model chosen on validation can hide what only test shows.
 - Four seeds were too few to see an effect of this size; the seed-to-seed spread was as large as the effect.
 - Fixing the decision rule before running kept me from reading a 3-of-4-seeds result as a success.
