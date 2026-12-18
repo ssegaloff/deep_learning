@@ -51,3 +51,5 @@ Sets: every test table PointNet seed 0 calls a desk; and as many correctly class
 ## Note on the reading table (Dec 17, after the addendum was committed, before any result was summarized)
 
 The addendum did not name the metric for "better". It is test table-desk errors, fewer in every seed (the Q2/Q3 metric); val verdicts are reported separately. Implemented in training/hw4_summary.py.
+
+**Clarification (Dec 17, before viewing test tables):** the criterion above was appended twice by mistake. The second (with knee space) is the one applied; the first is superseded.
