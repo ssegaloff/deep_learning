@@ -66,13 +66,34 @@ def evaluate(model: nn.Module, loader: DataLoader, loss_fn: nn.Module) -> tuple[
     return metrics, preds
 
 
+# pointnet paper §5.1: training points are jittered with gaussian noise of standard deviation 0.02
+JITTER_SIGMA = 0.02
+
+
+def augment_points(points: torch.Tensor) -> torch.Tensor:
+    """pointnet §5.1 training augmentation: a random rotation about the up axis, then gaussian jitter. (batch, points, 3)."""
+    # one angle per object, drawn on the gpu where the batch already is, so nothing is cast or copied in the loop
+    theta = torch.rand(points.shape[0], device=points.device) * (2 * math.pi)
+    c, s = torch.cos(theta), torch.sin(theta)
+    zero, one = torch.zeros_like(c), torch.ones_like(c)
+    # modelnet is z-up, so rotating about z keeps "up" up: a table stays a table standing on its legs
+    rot = torch.stack([c, -s, zero, s, c, zero, zero, zero, one], dim=1).view(-1, 3, 3)
+    # points are rows, so each rotated point is p @ R^T
+    return points @ rot.transpose(1, 2) + JITTER_SIGMA * torch.randn_like(points)
+
+
 def train_one_epoch(
-    model: nn.Module, loader: DataLoader, loss_fn: nn.Module, optimizer: torch.optim.Optimizer
+    model: nn.Module, loader: DataLoader, loss_fn: nn.Module, optimizer: torch.optim.Optimizer,
+    augment: Callable[[torch.Tensor], torch.Tensor] | None = None,
 ) -> tuple[float, float]:
     # train mode turns dropout on (and, for pointnet, makes batch norm use batch statistics)
     model.train()
     total_loss, correct, n = 0.0, 0, 0
     for *inputs, y in loader:
+        # train batches only (evaluate never calls this), and only the points: hw3's scale feature is left as it is
+        # a fresh draw every batch, so the network never sees the same rotated copy twice
+        if augment is not None:
+            inputs[0] = augment(inputs[0])
         # gradients accumulate across backward() calls by default, so clear last batch's before computing this one's
         optimizer.zero_grad()
         logits = model(*inputs)
@@ -100,6 +121,7 @@ def fit(
     on_epoch: Callable[[dict], None] | None = None,
     scheduler: torch.optim.lr_scheduler.LRScheduler | None = None,
     before_epoch: Callable[[], None] | None = None,
+    augment: Callable[[torch.Tensor], torch.Tensor] | None = None,
 ) -> tuple[list[dict], int]:
     history, best_loss, best_epoch, best_state = [], float("inf"), 0, None
     for epoch in range(1, max_epochs + 1):
@@ -109,7 +131,7 @@ def fit(
         # a hook rather than shuffle logic in here: fit stays unaware of the hw3 control (it reshuffles the scale feature)
         if before_epoch is not None:
             before_epoch()
-        train_loss, train_acc = train_one_epoch(model, train_loader, loss_fn, optimizer)
+        train_loss, train_acc = train_one_epoch(model, train_loader, loss_fn, optimizer, augment)
         val, _ = evaluate(model, val_loader, loss_fn)
         # once per epoch, after that epoch's optimizer steps (pytorch warns if the scheduler steps before the optimizer)
         if scheduler is not None:
@@ -226,6 +248,8 @@ def main() -> None:
     parser.add_argument("--scale", choices=SCALE_MODES, default="none", help="pointnet only")
     # hw4 ablation: k=1 leaves each point with only itself as neighbor, so dgcnn keeps everything but neighborhoods
     parser.add_argument("--k", type=positive_int, help="dgcnn only: neighbors per point (default: the class's 20)")
+    # hw4: off by default, so every earlier run's command still means exactly what it meant
+    parser.add_argument("--augment", action="store_true", help="pointnet/dgcnn only: rotate about z and jitter training points")
     parser.add_argument("--points-dir", type=Path, default=Path("data/points"))
     parser.add_argument("--meta", type=Path, default=Path("data/meta.json"))
     parser.add_argument("--weights-dir", type=Path)
@@ -237,6 +261,9 @@ def main() -> None:
     # loud, not ignored: a --hidden passed to pointnet would otherwise look like it had been applied
     if args.model != "mlp" and (args.hidden or args.activation):
         parser.error("--hidden and --activation apply to the mlp only")
+    # voxels would need their own augmentation; rotating a point list and then voxelizing isn't what this flag does
+    if args.model == "mlp" and args.augment:
+        parser.error("--augment applies to pointnet and dgcnn only")
     if args.model != "dgcnn" and args.k is not None:
         parser.error("--k applies to dgcnn only")
     if args.k is not None and args.k > N_POINTS:
@@ -320,7 +347,8 @@ def main() -> None:
             train_ds.tensors = (points, base_scale[perm], labels)
 
     history, best_epoch = fit(model, train_loader, val_loader, loss_fn, optimizer, args.max_epochs, args.patience,
-                              on_epoch=log_epoch, scheduler=scheduler, before_epoch=reshuffle)
+                              on_epoch=log_epoch, scheduler=scheduler, before_epoch=reshuffle,
+                              augment=augment_points if args.augment else None)
 
     # selection is finished; this is the only place test is ever evaluated
     # train is re-evaluated in eval mode for a clean number (the per-epoch train figures had dropout on)
@@ -333,6 +361,7 @@ def main() -> None:
 
     config = {"seed": args.seed, "batch_size": batch_size, "lr": args.lr, "weight_decay": args.weight_decay,
                 "max_epochs": args.max_epochs, "patience": args.patience, "lr_step": args.lr_step, "scale": args.scale,
+                "augment": args.augment,
                 "best_epoch": best_epoch}
     weights_path = weights_dir / f"{args.model}.pt"
     # everything the backend needs to rebuild the model and to refuse a checkpoint that doesn't match its preprocessing

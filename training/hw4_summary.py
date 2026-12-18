@@ -17,11 +17,17 @@ RUNS = {
     "dgcnn_k1": ("runs/hw4/dgcnn-k1-s{seed}/dgcnn.json", "dgcnn"),
 }
 LABELS = {"pointnet": "PointNet", "dgcnn": "DGCNN k=20", "dgcnn_k1": "DGCNN k=1"}
+# addendum 2: the same three models trained with --augment; compared only with their own unaugmented runs
+AUG_RUNS = {
+    "pointnet": "runs/hw4/pointnet-aug-s{seed}/pointnet.json",
+    "dgcnn": "runs/hw4/dgcnn-aug-s{seed}/dgcnn.json",
+    "dgcnn_k1": "runs/hw4/dgcnn-k1-aug-s{seed}/dgcnn.json",
+}
 
 
-def load_run(key: str, seed: int) -> dict:
+def load_run(key: str, seed: int, augmented: bool = False) -> dict:
     pattern, arch = RUNS[key]
-    path = Path(pattern.format(seed=seed))
+    path = Path((AUG_RUNS[key] if augmented else pattern).format(seed=seed))
     if not path.exists():
         raise SystemExit(f"missing {path}: run all nine before summarizing (the rule needs every seed)")
     r = json.loads(path.read_text())
@@ -34,6 +40,9 @@ def load_run(key: str, seed: int) -> dict:
         raise SystemExit(f"{path} was trained with k={k}")
     if key == "pointnet" and r["config"].get("scale", "none") != "none":
         raise SystemExit(f"{path} is a {r['config']['scale']!r} scale run, not the baseline")
+    # runs from before the flag have no "augment" key: they were all unaugmented
+    if r["config"].get("augment", False) != augmented:
+        raise SystemExit(f"{path}: augment is {r['config'].get('augment', False)}, expected {augmented}")
     return r
 
 
@@ -62,9 +71,11 @@ def describe(r: dict) -> dict:
 
 def range_verdict(new: list[float], base: list[float]) -> str:
     # the rule's val test: outside every baseline seed, or no detectable difference
-    if np.mean(new) > max(base):
+    # rounded: accuracies are whole objects over 599, and a float mean of equal values can land a hair below them
+    mean, hi, lo = (round(float(v), 10) for v in (np.mean(new), max(base), min(base)))
+    if mean > hi:
         return "better"
-    if np.mean(new) < min(base):
+    if mean < lo:
         return "worse"
     return "no detectable difference"
 
@@ -77,7 +88,12 @@ def fewer_every_seed(new: list[int], base: list[int]) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    parser.add_argument("--augmented", action="store_true",
+                        help="addendum 2: compare each model's augmented runs with its unaugmented ones")
     args = parser.parse_args()
+    if args.augmented:
+        augmented_summary(args.seeds)
+        return
     seeds = args.seeds
     if seeds != [0, 1, 2]:
         print("note: the rule is written for seeds 0, 1, 2; other seeds are description only")
@@ -144,6 +160,31 @@ def main() -> None:
         "app_checkpoint_seed": app_seed,
     }, indent=2))
     print(f"\nwrote {out}")
+
+
+def augmented_summary(seeds: list[int]) -> None:
+    """addendum 2 (q4): each model with --augment against its own unaugmented runs; writes a separate file."""
+    out = {"seeds": seeds, "models": {}}
+    print(f"{'model':<12} {'aug':>4} {'seed':>4} {'val acc':>8} {'test acc':>8} {'macro-F1':>8} {'tbl<->dsk':>9} {'best/ran':>8}")
+    for key in RUNS:
+        plain = [describe(load_run(key, s)) for s in seeds]
+        aug = [describe(load_run(key, s, augmented=True)) for s in seeds]
+        for tag, runs in (("no", plain), ("yes", aug)):
+            for s, r in zip(seeds, runs, strict=True):
+                print(f"{LABELS[key]:<12} {tag:>4} {s:>4} {r['val_accuracy']:>8.4f} {r['test_accuracy']:>8.4f} "
+                      f"{r['test_macro_f1']:>8.3f} {r['test_table_to_desk'] + r['test_desk_to_table']:>9} "
+                      f"{r['best_epoch']:>3}/{r['epochs_ran']:<4}")
+        td = lambda runs: [r["test_table_to_desk"] + r["test_desk_to_table"] for r in runs]
+        val_v = range_verdict([r["val_accuracy"] for r in aug], [r["val_accuracy"] for r in plain])
+        td_ok = fewer_every_seed(td(aug), td(plain))
+        print(f"  {LABELS[key]}: Q4 val {val_v}; test table<->desk fewer in every seed: {'SUPPORTED' if td_ok else 'NOT SUPPORTED'}; "
+              f"mean test acc {np.mean([r['test_accuracy'] for r in plain]):.4f} -> {np.mean([r['test_accuracy'] for r in aug]):.4f}\n")
+        out["models"][key] = {"unaugmented": dict(zip((f"s{s}" for s in seeds), plain, strict=True)),
+                              "augmented": dict(zip((f"s{s}" for s in seeds), aug, strict=True)),
+                              "q4_val": val_v, "q4_table_desk_fewer_every_seed": td_ok}
+    path = Path("results/hw4_augment_summary.json")
+    path.write_text(json.dumps(out, indent=2))
+    print(f"wrote {path}")
 
 
 if __name__ == "__main__":

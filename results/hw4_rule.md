@@ -53,3 +53,7 @@ Sets: every test table PointNet seed 0 calls a desk; and as many correctly class
 The addendum did not name the metric for "better". It is test table-desk errors, fewer in every seed (the Q2/Q3 metric); val verdicts are reported separately. Implemented in training/hw4_summary.py.
 
 **Clarification (Dec 17, before viewing test tables):** the criterion above was appended twice by mistake. The second (with knee space) is the one applied; the first is superseded.
+
+## Addendum 2 (Dec 17, ~22:00, after the first summary, before any augmented run): training augmentation
+
+Why: DGCNN's best epochs were 7-9 while training accuracy kept rising (seen in the first summary), and the PointNet paper trains with augmentation (5.1) that our baseline skips. Change: --augment rotates each training batch by a random angle about the up (z) axis and adds Gaussian jitter (sigma 0.02); val and test untouched. Applied to PointNet, DGCNN k=20 and DGCNN k=1, seeds 0-2, everything else unchanged. Q4, per model, augmented vs its own unaugmented runs: val better if the augmented mean val accuracy is above every unaugmented seed, worse if below every one, else no detectable difference; test table-desk supported if fewer in every seed. Test accuracy and macro-F1 reported as description. This follows from a pattern seen in these results, so it is a follow-up, not a confirmation. If time runs out, unfinished models are reported as incomplete, with no verdict from partial seeds. The app checkpoint stays DGCNN k=20 seed 1.
