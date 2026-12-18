@@ -1,0 +1,483 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "models": {
+    "pointnet": {
+      "unaugmented": {
+        "s0": {
+          "val_accuracy": 0.9549248747913188,
+          "test_accuracy": 0.9030837004405287,
+          "test_macro_f1": 0.9019905454594352,
+          "test_balanced_accuracy": 0.9016744186046513,
+          "test_table_to_desk": 29,
+          "test_desk_to_table": 6,
+          "test_ns_dr": 25,
+          "test_recall": {
+            "bathtub": 0.94,
+            "bed": 0.99,
+            "chair": 0.99,
+            "desk": 0.8837,
+            "dresser": 0.8256,
+            "monitor": 0.98,
+            "night_stand": 0.7674,
+            "sofa": 0.95,
+            "table": 0.71,
+            "toilet": 0.98
+          },
+          "best_epoch": 18,
+          "epochs_ran": 33,
+          "seconds_per_epoch": 1.3,
+          "n_parameters": 811914
+        },
+        "s1": {
+          "val_accuracy": 0.9515859766277128,
+          "test_accuracy": 0.8843612334801763,
+          "test_macro_f1": 0.876754004107476,
+          "test_balanced_accuracy": 0.8750930232558141,
+          "test_table_to_desk": 18,
+          "test_desk_to_table": 10,
+          "test_ns_dr": 33,
+          "test_recall": {
+            "bathtub": 0.82,
+            "bed": 0.99,
+            "chair": 1.0,
+            "desk": 0.7674,
+            "dresser": 0.907,
+            "monitor": 0.98,
+            "night_stand": 0.5465,
+            "sofa": 0.96,
+            "table": 0.82,
+            "toilet": 0.96
+          },
+          "best_epoch": 22,
+          "epochs_ran": 37,
+          "seconds_per_epoch": 1.3,
+          "n_parameters": 811914
+        },
+        "s2": {
+          "val_accuracy": 0.9449081803005008,
+          "test_accuracy": 0.9030837004405287,
+          "test_macro_f1": 0.8988001269897964,
+          "test_balanced_accuracy": 0.896046511627907,
+          "test_table_to_desk": 19,
+          "test_desk_to_table": 8,
+          "test_ns_dr": 27,
+          "test_recall": {
+            "bathtub": 0.86,
+            "bed": 0.99,
+            "chair": 0.99,
+            "desk": 0.814,
+            "dresser": 0.8837,
+            "monitor": 0.98,
+            "night_stand": 0.6628,
+            "sofa": 0.97,
+            "table": 0.81,
+            "toilet": 1.0
+          },
+          "best_epoch": 16,
+          "epochs_ran": 31,
+          "seconds_per_epoch": 1.3,
+          "n_parameters": 811914
+        }
+      },
+      "augmented": {
+        "s0": {
+          "val_accuracy": 0.9215358931552587,
+          "test_accuracy": 0.8733480176211453,
+          "test_macro_f1": 0.8690411506489182,
+          "test_balanced_accuracy": 0.8663953488372094,
+          "test_table_to_desk": 30,
+          "test_desk_to_table": 8,
+          "test_ns_dr": 19,
+          "test_recall": {
+            "bathtub": 0.82,
+            "bed": 0.99,
+            "chair": 0.99,
+            "desk": 0.7442,
+            "dresser": 0.9302,
+            "monitor": 0.93,
+            "night_stand": 0.6395,
+            "sofa": 0.97,
+            "table": 0.7,
+            "toilet": 0.95
+          },
+          "best_epoch": 25,
+          "epochs_ran": 40,
+          "seconds_per_epoch": 1.5,
+          "n_parameters": 811914
+        },
+        "s1": {
+          "val_accuracy": 0.9315525876460768,
+          "test_accuracy": 0.8942731277533039,
+          "test_macro_f1": 0.8848968440762693,
+          "test_balanced_accuracy": 0.8797441860465117,
+          "test_table_to_desk": 9,
+          "test_desk_to_table": 10,
+          "test_ns_dr": 25,
+          "test_recall": {
+            "bathtub": 0.72,
+            "bed": 1.0,
+            "chair": 1.0,
+            "desk": 0.7791,
+            "dresser": 0.6977,
+            "monitor": 0.96,
+            "night_stand": 0.7907,
+            "sofa": 0.98,
+            "table": 0.91,
+            "toilet": 0.96
+          },
+          "best_epoch": 20,
+          "epochs_ran": 35,
+          "seconds_per_epoch": 1.3,
+          "n_parameters": 811914
+        },
+        "s2": {
+          "val_accuracy": 0.9382303839732888,
+          "test_accuracy": 0.8942731277533039,
+          "test_macro_f1": 0.8874478868566161,
+          "test_balanced_accuracy": 0.8849302325581396,
+          "test_table_to_desk": 7,
+          "test_desk_to_table": 8,
+          "test_ns_dr": 24,
+          "test_recall": {
+            "bathtub": 0.84,
+            "bed": 0.97,
+            "chair": 0.98,
+            "desk": 0.7326,
+            "dresser": 0.8488,
+            "monitor": 0.98,
+            "night_stand": 0.6279,
+            "sofa": 0.97,
+            "table": 0.92,
+            "toilet": 0.98
+          },
+          "best_epoch": 37,
+          "epochs_ran": 52,
+          "seconds_per_epoch": 1.3,
+          "n_parameters": 811914
+        }
+      },
+      "q4_val": "worse",
+      "q4_table_desk_fewer_every_seed": false
+    },
+    "dgcnn": {
+      "unaugmented": {
+        "s0": {
+          "val_accuracy": 0.9432387312186978,
+          "test_accuracy": 0.8887665198237885,
+          "test_macro_f1": 0.8841004391116277,
+          "test_balanced_accuracy": 0.8845116279069767,
+          "test_table_to_desk": 43,
+          "test_desk_to_table": 4,
+          "test_ns_dr": 23,
+          "test_recall": {
+            "bathtub": 0.86,
+            "bed": 1.0,
+            "chair": 0.98,
+            "desk": 0.8023,
+            "dresser": 0.9419,
+            "monitor": 0.98,
+            "night_stand": 0.7209,
+            "sofa": 1.0,
+            "table": 0.57,
+            "toilet": 0.99
+          },
+          "best_epoch": 7,
+          "epochs_ran": 22,
+          "seconds_per_epoch": 20.2,
+          "n_parameters": 1801866
+        },
+        "s1": {
+          "val_accuracy": 0.9449081803005008,
+          "test_accuracy": 0.9251101321585903,
+          "test_macro_f1": 0.9225898082899248,
+          "test_balanced_accuracy": 0.9216744186046512,
+          "test_table_to_desk": 9,
+          "test_desk_to_table": 10,
+          "test_ns_dr": 24,
+          "test_recall": {
+            "bathtub": 0.94,
+            "bed": 0.97,
+            "chair": 1.0,
+            "desk": 0.8488,
+            "dresser": 0.9535,
+            "monitor": 0.98,
+            "night_stand": 0.6744,
+            "sofa": 0.97,
+            "table": 0.9,
+            "toilet": 0.98
+          },
+          "best_epoch": 9,
+          "epochs_ran": 24,
+          "seconds_per_epoch": 20.1,
+          "n_parameters": 1801866
+        },
+        "s2": {
+          "val_accuracy": 0.9415692821368948,
+          "test_accuracy": 0.8865638766519823,
+          "test_macro_f1": 0.8857186212210839,
+          "test_balanced_accuracy": 0.8889534883720931,
+          "test_table_to_desk": 49,
+          "test_desk_to_table": 3,
+          "test_ns_dr": 21,
+          "test_recall": {
+            "bathtub": 0.94,
+            "bed": 0.97,
+            "chair": 0.99,
+            "desk": 0.9419,
+            "dresser": 0.907,
+            "monitor": 0.94,
+            "night_stand": 0.7907,
+            "sofa": 0.94,
+            "table": 0.51,
+            "toilet": 0.96
+          },
+          "best_epoch": 8,
+          "epochs_ran": 23,
+          "seconds_per_epoch": 19.8,
+          "n_parameters": 1801866
+        }
+      },
+      "augmented": {
+        "s0": {
+          "val_accuracy": 0.9432387312186978,
+          "test_accuracy": 0.9129955947136564,
+          "test_macro_f1": 0.9091601467577247,
+          "test_balanced_accuracy": 0.9081860465116278,
+          "test_table_to_desk": 16,
+          "test_desk_to_table": 6,
+          "test_ns_dr": 20,
+          "test_recall": {
+            "bathtub": 0.9,
+            "bed": 0.99,
+            "chair": 0.98,
+            "desk": 0.8372,
+            "dresser": 0.8488,
+            "monitor": 0.99,
+            "night_stand": 0.7558,
+            "sofa": 0.96,
+            "table": 0.83,
+            "toilet": 0.99
+          },
+          "best_epoch": 21,
+          "epochs_ran": 36,
+          "seconds_per_epoch": 20.9,
+          "n_parameters": 1801866
+        },
+        "s1": {
+          "val_accuracy": 0.9348914858096828,
+          "test_accuracy": 0.9107929515418502,
+          "test_macro_f1": 0.9060486438313383,
+          "test_balanced_accuracy": 0.9023488372093024,
+          "test_table_to_desk": 11,
+          "test_desk_to_table": 8,
+          "test_ns_dr": 22,
+          "test_recall": {
+            "bathtub": 0.82,
+            "bed": 0.97,
+            "chair": 0.98,
+            "desk": 0.8372,
+            "dresser": 0.8488,
+            "monitor": 0.99,
+            "night_stand": 0.7674,
+            "sofa": 0.95,
+            "table": 0.88,
+            "toilet": 0.98
+          },
+          "best_epoch": 39,
+          "epochs_ran": 54,
+          "seconds_per_epoch": 20.9,
+          "n_parameters": 1801866
+        },
+        "s2": {
+          "val_accuracy": 0.9515859766277128,
+          "test_accuracy": 0.8964757709251101,
+          "test_macro_f1": 0.8924683795880567,
+          "test_balanced_accuracy": 0.8913720930232557,
+          "test_table_to_desk": 21,
+          "test_desk_to_table": 5,
+          "test_ns_dr": 30,
+          "test_recall": {
+            "bathtub": 0.88,
+            "bed": 1.0,
+            "chair": 0.98,
+            "desk": 0.8023,
+            "dresser": 0.8837,
+            "monitor": 0.98,
+            "night_stand": 0.6977,
+            "sofa": 0.95,
+            "table": 0.75,
+            "toilet": 0.99
+          },
+          "best_epoch": 48,
+          "epochs_ran": 63,
+          "seconds_per_epoch": 20.7,
+          "n_parameters": 1801866
+        }
+      },
+      "q4_val": "no detectable difference",
+      "q4_table_desk_fewer_every_seed": false
+    },
+    "dgcnn_k1": {
+      "unaugmented": {
+        "s0": {
+          "val_accuracy": 0.9532554257095158,
+          "test_accuracy": 0.9074889867841409,
+          "test_macro_f1": 0.9051674015971367,
+          "test_balanced_accuracy": 0.9036744186046513,
+          "test_table_to_desk": 26,
+          "test_desk_to_table": 6,
+          "test_ns_dr": 27,
+          "test_recall": {
+            "bathtub": 0.9,
+            "bed": 1.0,
+            "chair": 1.0,
+            "desk": 0.8372,
+            "dresser": 0.7791,
+            "monitor": 0.98,
+            "night_stand": 0.8605,
+            "sofa": 0.97,
+            "table": 0.74,
+            "toilet": 0.97
+          },
+          "best_epoch": 27,
+          "epochs_ran": 42,
+          "seconds_per_epoch": 5.2,
+          "n_parameters": 1801866
+        },
+        "s1": {
+          "val_accuracy": 0.9499165275459098,
+          "test_accuracy": 0.9185022026431718,
+          "test_macro_f1": 0.9151200723142632,
+          "test_balanced_accuracy": 0.9136976744186048,
+          "test_table_to_desk": 12,
+          "test_desk_to_table": 9,
+          "test_ns_dr": 22,
+          "test_recall": {
+            "bathtub": 0.92,
+            "bed": 0.99,
+            "chair": 1.0,
+            "desk": 0.7907,
+            "dresser": 0.8721,
+            "monitor": 0.99,
+            "night_stand": 0.7442,
+            "sofa": 0.98,
+            "table": 0.88,
+            "toilet": 0.97
+          },
+          "best_epoch": 20,
+          "epochs_ran": 35,
+          "seconds_per_epoch": 5.2,
+          "n_parameters": 1801866
+        },
+        "s2": {
+          "val_accuracy": 0.9565943238731218,
+          "test_accuracy": 0.9085903083700441,
+          "test_macro_f1": 0.9070088348963186,
+          "test_balanced_accuracy": 0.9061627906976744,
+          "test_table_to_desk": 27,
+          "test_desk_to_table": 6,
+          "test_ns_dr": 23,
+          "test_recall": {
+            "bathtub": 0.92,
+            "bed": 0.97,
+            "chair": 0.99,
+            "desk": 0.8488,
+            "dresser": 0.907,
+            "monitor": 0.98,
+            "night_stand": 0.7558,
+            "sofa": 0.97,
+            "table": 0.72,
+            "toilet": 1.0
+          },
+          "best_epoch": 37,
+          "epochs_ran": 52,
+          "seconds_per_epoch": 5.1,
+          "n_parameters": 1801866
+        }
+      },
+      "augmented": {
+        "s0": {
+          "val_accuracy": 0.9165275459098498,
+          "test_accuracy": 0.8656387665198237,
+          "test_macro_f1": 0.8571647039457908,
+          "test_balanced_accuracy": 0.8584418604651163,
+          "test_table_to_desk": 22,
+          "test_desk_to_table": 6,
+          "test_ns_dr": 36,
+          "test_recall": {
+            "bathtub": 0.84,
+            "bed": 0.93,
+            "chair": 1.0,
+            "desk": 0.7442,
+            "dresser": 0.8721,
+            "monitor": 0.95,
+            "night_stand": 0.5581,
+            "sofa": 0.96,
+            "table": 0.77,
+            "toilet": 0.96
+          },
+          "best_epoch": 17,
+          "epochs_ran": 32,
+          "seconds_per_epoch": 5.2,
+          "n_parameters": 1801866
+        },
+        "s1": {
+          "val_accuracy": 0.9348914858096828,
+          "test_accuracy": 0.9041850220264317,
+          "test_macro_f1": 0.8981563277629434,
+          "test_balanced_accuracy": 0.8966976744186045,
+          "test_table_to_desk": 13,
+          "test_desk_to_table": 5,
+          "test_ns_dr": 29,
+          "test_recall": {
+            "bathtub": 0.84,
+            "bed": 0.96,
+            "chair": 1.0,
+            "desk": 0.8372,
+            "dresser": 0.8837,
+            "monitor": 0.97,
+            "night_stand": 0.686,
+            "sofa": 0.97,
+            "table": 0.86,
+            "toilet": 0.96
+          },
+          "best_epoch": 74,
+          "epochs_ran": 89,
+          "seconds_per_epoch": 5.1,
+          "n_parameters": 1801866
+        },
+        "s2": {
+          "val_accuracy": 0.9098497495826378,
+          "test_accuracy": 0.8832599118942731,
+          "test_macro_f1": 0.8753827826531186,
+          "test_balanced_accuracy": 0.870906976744186,
+          "test_table_to_desk": 10,
+          "test_desk_to_table": 11,
+          "test_ns_dr": 27,
+          "test_recall": {
+            "bathtub": 0.74,
+            "bed": 0.93,
+            "chair": 1.0,
+            "desk": 0.7209,
+            "dresser": 0.8953,
+            "monitor": 0.98,
+            "night_stand": 0.6628,
+            "sofa": 0.96,
+            "table": 0.9,
+            "toilet": 0.92
+          },
+          "best_epoch": 10,
+          "epochs_ran": 25,
+          "seconds_per_epoch": 5.1,
+          "n_parameters": 1801866
+        }
+      },
+      "q4_val": "worse",
+      "q4_table_desk_fewer_every_seed": true
+    }
+  }
+}

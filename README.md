@@ -2,11 +2,11 @@
 
 (This README and much of the code were written collaboratively with Claude; see [AI and borrowed code](#ai-and-borrowed-code).)
 
-> **Status: HW3** (branch `hw3-design`): a design experiment on the HW2 PointNet; see [HW3](#hw3-giving-pointnet-back-the-size-that-normalization-removes). The HW2 submission is preserved at the git tag `hw2-submission`, and the HW1 version of this app (the Albemarle County building-footprint viewer, with annotation and a SQLite database) at `hw1-submission`.
+> **Status: HW4** (branch `hw4-final`): the final application, with a third model (DGCNN), an ablation, a label check and an upload view; see [HW4](#hw4-dgcnn-a-neighborhood-ablation-and-a-label-check). HW3 is on branch `hw3-design`; the HW2 submission is preserved at the git tag `hw2-submission`, and the HW1 version of this app (the Albemarle County building-footprint viewer, with annotation and a SQLite database) at `hw1-submission`.
 
 ## Description
 
-A web application that shows 3D CAD models of household objects and classifies them with two small neural networks. The user picks an object, sees the 3D mesh with its basic metadata, and clicks **Classify** to see both models' predicted class and their probability for every class, side by side, next to the true class. A filter lists only the objects one or both models get wrong, and a review form records a person's judgment of each object's label in a SQLite database. A **Train** view starts new training runs of either model with chosen settings, without touching the reported models, and shows each run's training curves live, then its final train, validation, and test metrics.
+A web application that shows 3D CAD models of household objects and classifies them with three neural networks (a voxel MLP, PointNet and DGCNN). The user picks an object, sees the 3D mesh with its basic metadata, and clicks **Classify** to see every model's predicted class and their probability for every class, side by side, next to the true class. A filter lists only the objects one or both models get wrong, and a review form records a person's judgment of each object's label in a SQLite database. An **Upload** view classifies a user's own `.off` mesh with every model. A **Train** view starts new training runs of any model with chosen settings, without touching the reported models, and shows each run's training curves live, then its final train, validation, and test metrics.
 
 This is the first step toward a longer project on 3D shape completion. Classification comes first because it builds the full pipeline: mesh loading, preprocessing, training, a backend that serves meshes and predictions, and a 3D viewer.
 
@@ -334,6 +334,50 @@ The small reduction was all in dressers called night stands, and the baseline's 
 - The app (backend and Train form) doesn't know about `--scale` yet; its runs default to `none`.
 
 
+## HW4: DGCNN, a neighborhood ablation, and a label check
+
+**Question.** PointNet confuses tables and desks more than any other pair. It processes each point independently and pools once, so it never looks at a point's neighborhood, where drawers and shelves live. Does an architecture that builds features from neighborhoods help?
+
+**Models.** PointNet (the HW2/HW3 baseline, seeds 0–2 from HW3, not retrained); DGCNN [Wang et al. 2019] with k = 20 neighbors; and DGCNN with k = 1, where each point's only neighbor is itself, so it keeps everything about DGCNN except neighborhoods (same parameters, activations, pooling and head). Three seeds each, all with the baseline's training recipe (AdamW, lr 1e-3, early stopping on validation loss).
+
+**Rules written first.** `results/hw4_rule.md` holds every comparison rule, each committed before the runs it governs (`1cc9c47`, `97d33c1`, `aa708fd`).
+
+**Results** (`results/hw4_summary.json`; means over seeds 0–2):
+
+| Model | Val acc | Test acc | Macro-F1 | Test table↔desk errors | Parameters | s/epoch |
+| --- | --- | --- | --- | --- | --- | --- |
+| PointNet | 0.9505 | 0.8968 | 0.893 | 30.0 (35, 28, 27) | 811,914 | 1.3 |
+| DGCNN k = 20 | 0.9432 | 0.9001 | 0.897 | 39.3 (47, 19, 52) | 1,801,866 | 20.1 |
+| DGCNN k = 1 | 0.9533 | 0.9115 | 0.909 | 28.7 (32, 21, 33) | 1,801,866 | 5.2 |
+
+- **Verdicts:** DGCNN was worse than PointNet on validation (below every PointNet seed) and did not reduce table↔desk errors in every seed; it was also worse than k = 1. **No detectable benefit from neighborhoods.**
+- **Per-object analysis** (`results/hw4_objects.json`): 14 test tables are called desks by at least 7 of the 9 runs; DGCNN's large table→desk spikes (43 and 49 errors) are those plus seed-specific extras.
+- **Label check** (`results/hw4_label_check.json`): with a desk criterion committed before viewing test tables, 13 of those 14 core tables are tables, and misclassified tables were not more desk-like than correctly classified ones. Mislabeled desks don't explain the stable errors. Exploratory: 6 of the 14 core tables can only be sat at from one side, against 1 of 15 tables every model gets right.
+- **Augmentation follow-up** (`results/hw4_augment_summary.json`): up-axis rotation and jitter lowered validation accuracy for PointNet and DGCNN k = 1 (k = 1's table↔desk errors fell in every seed, but its test accuracy dropped from 0.9115 to 0.8844). For DGCNN k = 20 it removed the table→desk spikes (at most 26 per seed, against 47 and 52) and moved early stopping from epochs 7–9 to 21–48, with no detectable change in validation accuracy.
+- **App model:** DGCNN seed 1 (highest validation accuracy among the three seeds), in `backend/model/dgcnn.pt`.
+
+**Reproduce** (from the repo root, after Setup and Rebuild the data below):
+
+```bash
+uv run python training/check_dgcnn.py
+for s in 0 1 2; do uv run python training/train.py --model dgcnn --seed $s --out-dir runs/hw4/dgcnn-s$s; done
+for s in 0 1 2; do uv run python training/train.py --model dgcnn --k 1 --seed $s --out-dir runs/hw4/dgcnn-k1-s$s; done
+uv run python training/hw4_summary.py
+uv run python training/hw4_objects.py
+```
+
+- The PointNet baseline runs come from HW3: `uv run python training/hw3_runs.py` (they land in `runs/hw3/none-s*`).
+- Augmented runs: the same commands with `--augment` and the folders `runs/hw4/pointnet-aug-s$s`, `dgcnn-aug-s$s` and `dgcnn-k1-aug-s$s`; then `uv run python training/hw4_summary.py --augmented`.
+- DGCNN takes about 20 s per epoch and 6.7 GB of GPU memory at batch 32 on an RTX 4080 laptop GPU; each run took about 8–10 minutes.
+- The label check used the app's review panel; the tally and export script is in the report, and the verdicts are in `results/hw4_label_check.json`.
+
+**HW4 files**
+- `src/shapes/model.py` (`knn`, `edge_features`, `DGCNN`), `src/shapes/defaults.py` (DGCNN defaults)
+- `training/train.py` (`--model dgcnn`, `--k`, `--augment`), `training/check_dgcnn.py`, `training/hw4_summary.py`, `training/hw4_objects.py`
+- `backend/main.py` (DGCNN, `POST /uploads`, `GET /uploads/{id}/mesh`), `backend/runs.py` (DGCNN training form)
+- `frontend/src/components/UploadView.jsx` and changes to `MeshViewer`, `PredictionPanel`, `models.js`, `route.js`
+- `results/hw4_rule.md`, `hw4_summary.json`, `hw4_objects.json`, `hw4_label_check.json`, `dgcnn.json`
+
 ## Features implemented
 
 - [x] Dataset manifest with stratified train/val split
@@ -356,9 +400,14 @@ The small reduction was all in dressers called night stands, and the baseline's 
 - [x] Training Monitor (live loss and accuracy curves, final train/val/test metrics, test confusion matrix and recall, past runs)
 - [x] HW3: per-object size feature (rank-mapped log radius) as an optional PointNet input, with a shuffled control
 - [x] HW3: 3 conditions × 4 seeds with a decision rule fixed before running, failure analysis, and a 16-seed follow-up
+- [x] HW4: DGCNN (k = 20) and a k = 1 ablation, 3 seeds each, with comparison rules committed before the runs
+- [x] HW4: DGCNN in the app (third prediction column, "DGCNN wrong" filter, Train form)
+- [x] HW4: Upload view: classify your own `.off` mesh with every model (size and format checked, readable errors)
+- [x] HW4: per-object failure analysis across all nine runs, and a label check with a pre-committed criterion
+- [x] HW4: training augmentation (`--augment`: up-axis rotation and jitter) as a follow-up
 
 **Annotation:** yes. Each object's label can be reviewed (ok / wrong with the correct class / ambiguous), with a mesh-problem flag and a note; every review is kept.
-**Backend/database:** yes. FastAPI serves objects, meshes, predictions, reviews, and training runs; label reviews are stored in SQLite (`backend/reviews.db`, gitignored), and each training run keeps a record in `runs/<id>/run.json`.
+**Backend/database:** yes. FastAPI serves objects, meshes, predictions, uploads, reviews, and training runs; label reviews are stored in SQLite (`backend/reviews.db`, gitignored), and each training run keeps a record in `runs/<id>/run.json`.
 
 ## Libraries and frameworks
 
@@ -401,8 +450,11 @@ This writes `results/baselines.json`. Every step is deterministic, so a rerun re
 ```bash
 uv run python training/train.py --model mlp
 uv run python training/train.py --model pointnet
+uv run python training/train.py --model dgcnn
 uv run python training/plot.py
 ```
+
+The committed `backend/model/dgcnn.pt` and `results/dgcnn.json` are DGCNN seed 1 (see [HW4](#hw4-dgcnn-a-neighborhood-ablation-and-a-label-check)); `--model dgcnn` with no seed trains seed 0 and overwrites them.
 
 - Each training run writes `backend/model/<model>.pt` and `results/<model>.json` (metrics, confusion matrix, per-epoch history). Training uses the GPU if one is available.
 - `plot.py` reads the JSON files and writes `results/figures/curves.png`, `confusion_mlp.png`, and `confusion_pointnet.png`; it doesn't retrain.
@@ -434,11 +486,15 @@ Then open `http://localhost:5173`. The frontend calls `/api/...`, and Vite's dev
 
 The backend creates `backend/reviews.db` the first time it starts. Delete the file to start with no reviews.
 
+The app has three views: **Explore** (browse, classify, review labels), **Upload** (pick a `.off` file; the server normalizes and samples it like the training data, runs every model, and keeps the last 20 uploads in memory for the viewer), and **Train**. Uploads over 20 MB are refused; empty or unreadable files get a message saying why.
+
 ## AI and borrowed code
 
 - Code in this repository was written collaboratively with Claude (Anthropic). Claude drafted code section by section with explanations; I reviewed it, ran it, and checked each section's output before moving on. Design decisions were discussed and made together. Claude also helped with debugging and plots, and drafted documentation, including this README, which I edited.
 - **HW3:** Claude acted as a sounding board for candidate limitations, pulled the error pattern out of my HW2 results and asked what normalization does to every object, wrote the HW3 code and scripts, including the analysis and plotting scripts, with explanations and tested them on synthetic data, reviewed my reasoning for overstatements at my request, and drafted this section and the experiment summary, which I edited. I chose the size limitation over my other ideas and its suggestions, the design (keep normalization, add size before the head), the rank-to-normal transform from options it laid out, four seeds, the non-target guardrail in the decision rule (Claude proposed the all-seeds criterion) and the 16-seed follow-up, and I edited the code and ran every experiment and check on my own machine. Claude also made mistakes that were caught before any result was affected, such as a bug that read the size feature as the labels when building the confusion matrix.
+- **HW4: [TODO Sabine: check and edit.]** Claude proposed the plan and DGCNN as the simplest architecture that tests the question; I chose it, and chose to add the k = 1 ablation, the augmentation follow-up and the per-object analysis after Claude laid out their cost. Claude wrote the code as patches with explanations (DGCNN, the training flags, the check, summary and analysis scripts, the upload route and view) and drafted the comparison rules, this section and the report; I applied and ran everything on my machine, agreed and committed each rule before its runs, made the label observations, wrote the desk criterion and did the label review. Mistakes caught along the way are listed in the report.
 - **PointNet** was implemented from the paper's description (Fig. 2 and Appendix C), not adapted from the authors' code.
+- **DGCNN** follows the layer sizes and defaults of the authors' PyTorch implementation ([WangYueFt/dgcnn](https://github.com/WangYueFt/dgcnn), `pytorch/model.py`, `main.py`); the code was written for this repository, and the neighbor search uses the same squared-distance expansion as that implementation.
 - No code was copied or adapted from other sources. I looked at files from a previous deep learning course (DS6050) for reference.
 
 ## References
@@ -447,3 +503,4 @@ The backend creates `backend/reviews.db` the first time it starts. Delete the fi
 - C. R. Qi, H. Su, K. Mo, L. J. Guibas. *PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation.* CVPR 2017. arXiv:1612.00593.
 - D. Maturana, S. Scherer. *VoxNet: A 3D Convolutional Neural Network for Real-Time Object Recognition.* IROS 2015. (Background on voxel-based classification; not used in the code.)
 - I. Loshchilov, F. Hutter. *Decoupled Weight Decay Regularization.* ICLR 2019. (AdamW)
+- Y. Wang, Y. Sun, Z. Liu, S. E. Sarma, M. M. Bronstein, J. M. Solomon. *Dynamic Graph CNN for Learning on Point Clouds.* ACM Transactions on Graphics, 2019. arXiv:1801.07829. (DGCNN)
