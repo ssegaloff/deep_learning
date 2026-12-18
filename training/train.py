@@ -224,6 +224,8 @@ def main() -> None:
     parser.add_argument("--activation", choices=sorted(ACTIVATIONS), help="mlp only")
     # hw3: none is the baseline; real gives pointnet each object's raw size; shuffled gives it another object's (the control)
     parser.add_argument("--scale", choices=SCALE_MODES, default="none", help="pointnet only")
+    # hw4 ablation: k=1 leaves each point with only itself as neighbor, so dgcnn keeps everything but neighborhoods
+    parser.add_argument("--k", type=positive_int, help="dgcnn only: neighbors per point (default: the class's 20)")
     parser.add_argument("--points-dir", type=Path, default=Path("data/points"))
     parser.add_argument("--meta", type=Path, default=Path("data/meta.json"))
     parser.add_argument("--weights-dir", type=Path)
@@ -235,6 +237,10 @@ def main() -> None:
     # loud, not ignored: a --hidden passed to pointnet would otherwise look like it had been applied
     if args.model != "mlp" and (args.hidden or args.activation):
         parser.error("--hidden and --activation apply to the mlp only")
+    if args.model != "dgcnn" and args.k is not None:
+        parser.error("--k applies to dgcnn only")
+    if args.k is not None and args.k > N_POINTS:
+        parser.error(f"--k must be at most {N_POINTS}, the points per object")
     if args.model != "pointnet" and args.scale != "none":
         parser.error("--scale applies to pointnet only")
     if args.out_dir and (args.weights_dir or args.results_dir):
@@ -260,6 +266,9 @@ def main() -> None:
     # only added when on, so a baseline run's kwargs (and checkpoint) look exactly as before
     if args.scale != "none":
         model_kwargs["use_scale"] = True
+    # same pattern: only stored when given, so default dgcnn runs (k=20) are unchanged; the checkpoint carries k for the backend
+    if args.k is not None:
+        model_kwargs["k"] = args.k
     if args.model == "mlp":
         model_kwargs |= {"in_features": GRID**3, "hidden": pick(args.hidden, "hidden"),
                          "activation": pick(args.activation, "activation")}

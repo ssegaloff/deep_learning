@@ -23,3 +23,17 @@
 - PointNet's test results were already seen during HW3. DGCNN's test set is evaluated once per run, after val-based early stopping, and never used for selection.
 - ModelNet does not define table vs desk (3D ShapeNets, arXiv:1406.5670 §5). Some errors may be label ambiguity, which no architecture can fix.
 **App checkpoint.** The app uses the DGCNN seed with the highest val accuracy (ties: lowest seed), chosen before test results are viewed.
+
+## Addendum (Dec 17, before any k = 1 run): neighborhood ablation
+
+**Why.** DGCNN differs from PointNet in more than neighborhoods: 1,801,866 vs 811,914 parameters (most of the extra in conv5 and the head), LeakyReLU, dropout 0.5, max + mean pooling. A k = 20 win over PointNet alone can't be credited to neighborhoods.
+
+**Ablation.** DGCNN with k = 1, seeds 0–2, everything else identical (`--k 1`). Each point's only neighbor is itself, so every edge feature is (0, x_i): per-point processing, as in PointNet, inside DGCNN's layers, pooling and head. Same parameter count; the half of each EdgeConv weight that reads x_j − x_i receives only zeros.
+
+**Q3.** Neighborhoods supported if k = 20 has fewer test table↔desk errors than k = 1 in each of seeds 0, 1, 2. On val, k = 20 is "better" than k = 1 if its mean val accuracy is above every k = 1 seed, "worse" if below every k = 1 seed, otherwise no detectable difference.
+
+**How the three models will be read together** (fixed now):
+- k = 20 better than both PointNet and k = 1 → support for neighborhoods.
+- k = 20 and k = 1 similar, both better than PointNet → the gain comes from the rest of DGCNN (capacity, pooling, head), not neighborhoods.
+- No model better than PointNet → no detectable benefit from either.
+- Any other pattern is reported as it comes out, without a story fitted afterwards.
