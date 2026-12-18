@@ -9,6 +9,8 @@ MODEL_DEFAULTS = {
     "mlp": {"batch_size": 64, "hidden": [256], "dropout": 0.5, "activation": "relu"},
     # batch 32 and dropout 0.3 are the pointnet paper's values (appendix c)
     "pointnet": {"batch_size": 32, "dropout": 0.3},
+    # the dgcnn authors' code: batch 32, dropout 0.5 (k=20 and emb_dims=1024 are the class defaults, not form fields)
+    "dgcnn": {"batch_size": 32, "dropout": 0.5},
 }
 
 # where each default comes from, shown beside it in the train form; kept next to the numbers so one isn't changed
@@ -33,5 +35,12 @@ SOURCES = {
         "lr_step": "off at level 1; the PointNet paper (App. C) halves it every 20 epochs",
         "batch_size": "PointNet paper (App. C)",
         "dropout": "PointNet paper (App. C): keep probability 0.7",
+    },
+    # hw4: the optimizer settings stay the pointnet baseline's, so a difference reflects the architecture, not the recipe
+    "dgcnn": _SHARED_SOURCES | {
+        "lr": "our PointNet baseline's (the DGCNN code uses SGD at 0.1 with cosine annealing)",
+        "lr_step": "off, as in our PointNet baseline",
+        "batch_size": "DGCNN authors' code",
+        "dropout": "DGCNN authors' code",
     },
 }

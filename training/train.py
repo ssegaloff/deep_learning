@@ -1,4 +1,4 @@
-"""Train VoxelMLP or PointNet; select on val, evaluate test once, save weights and metrics."""
+"""Train VoxelMLP, PointNet or DGCNN; select on val, evaluate test once, save weights and metrics."""
 
 import argparse
 import json
@@ -138,9 +138,10 @@ def fit(
 
 
 # how each model reads a split; the numbers live in shapes.defaults, shared with the backend
-LOADERS = {"mlp": load_features, "pointnet": load_points}
+LOADERS = {"mlp": load_features, "pointnet": load_points, "dgcnn": load_points}
 # in eval mode batch norm uses running averages, so eval batch size changes speed, not results
-EVAL_BATCH_SIZE = 256
+# dgcnn's edge features are batch x 2C x points x k floats: at 256 objects its last block alone is ~5 GB, so it evaluates in batches of 32
+EVAL_BATCH_SIZE = {"mlp": 256, "pointnet": 256, "dgcnn": 32}
 # the pointnet paper's factor (appendix c: "divided by 2 every 20 epochs"); only the step is a flag
 LR_FACTOR = 0.5
 SCALE_MODES = ("none", "real", "shuffled")
@@ -272,7 +273,7 @@ def main() -> None:
     # a seeded generator makes the shuffle order part of what the seed reproduces
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True,
                               generator=torch.Generator().manual_seed(args.seed), num_workers=0)
-    val_loader = DataLoader(val_ds, batch_size=EVAL_BATCH_SIZE, num_workers=0)
+    val_loader = DataLoader(val_ds, batch_size=EVAL_BATCH_SIZE[args.model], num_workers=0)
 
     # fresh model every run, so nothing carries over from a previous one
     model = MODELS[args.model](**model_kwargs).to(device)
@@ -316,7 +317,7 @@ def main() -> None:
     # train is re-evaluated in eval mode for a clean number (the per-epoch train figures had dropout on)
     results, cms = {}, {}
     for name, ds in (("train", train_ds), ("val", val_ds), ("test", test_ds)):
-        results[name], preds = evaluate(model, DataLoader(ds, batch_size=EVAL_BATCH_SIZE, num_workers=0), loss_fn)
+        results[name], preds = evaluate(model, DataLoader(ds, batch_size=EVAL_BATCH_SIZE[args.model], num_workers=0), loss_fn)
         # labels are the last tensor: (points, labels) for the baseline, (points, scale, labels) with a scale feature
         # rows are true classes, columns predicted
         cms[name] = confusion_matrix(ds.tensors[-1].cpu().numpy(), preds, labels=list(range(len(classes))))
