@@ -37,3 +37,17 @@
 - k = 20 and k = 1 similar, both better than PointNet → the gain comes from the rest of DGCNN (capacity, pooling, head), not neighborhoods.
 - No model better than PointNet → no detectable benefit from either.
 - Any other pattern is reported as it comes out, without a story fitted afterwards.
+
+## Label check criterion (Dec 17, formed on train objects, before viewing test tables)
+
+Desk: a work surface with built-in storage (drawers, shelves or a hutch) or a corner/L shape. Table: a flat surface on supports without these.
+
+## Label check criterion (Dec 17, formed on train objects, before viewing test tables)
+
+Desk: a work surface with built-in storage (drawers, shelves or a hutch) and knee space for sitting at it, or a corner/L shape. Table: anything else with a flat top on supports.
+
+Sets: every test table PointNet seed 0 calls a desk; and as many correctly classified test tables (all models right), taking every third in list order. Verdicts recorded in the review panel without clicking Classify. One annotator, not blind to the set. No label is changed for any metric.
+
+## Note on the reading table (Dec 17, after the addendum was committed, before any result was summarized)
+
+The addendum did not name the metric for "better". It is test table-desk errors, fewer in every seed (the Q2/Q3 metric); val verdicts are reported separately. Implemented in training/hw4_summary.py.
