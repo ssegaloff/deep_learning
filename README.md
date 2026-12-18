@@ -504,3 +504,4 @@ The app has three views: **Explore** (browse, classify, review labels), **Upload
 - D. Maturana, S. Scherer. *VoxNet: A 3D Convolutional Neural Network for Real-Time Object Recognition.* IROS 2015. (Background on voxel-based classification; not used in the code.)
 - I. Loshchilov, F. Hutter. *Decoupled Weight Decay Regularization.* ICLR 2019. (AdamW)
 - Y. Wang, Y. Sun, Z. Liu, S. E. Sarma, M. M. Bronstein, J. M. Solomon. *Dynamic Graph CNN for Learning on Point Clouds.* ACM Transactions on Graphics, 2019. arXiv:1801.07829. (DGCNN)
+Report: [hw4_report.pdf](hw4_report.pdf)
