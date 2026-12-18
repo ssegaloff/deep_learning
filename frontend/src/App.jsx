@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getObject, getObjects, getPredictions, predict } from './api'
+import { getObject, getObjects, getPredictions, meshUrl, predict } from './api'
 import ObjectInfo from './components/ObjectInfo'
 import About from './components/About'
 import { FILTERS } from './models'
@@ -9,6 +9,7 @@ import MeshViewer from './components/MeshViewer'
 import ReviewPanel from './components/ReviewPanel'
 import NavBar from './components/NavBar'
 import TrainView from './components/TrainView'
+import UploadView from './components/UploadView'
 import { useView } from './route'
 import './App.css'
 
@@ -140,7 +141,7 @@ export default function App() {
       <main className="main">
         <ObjectInfo object={selected} info={shownInfo} />
         {/* always mounted: the canvas lives as long as the page, so changing class, split or view never tears down its webgl context */}
-        <MeshViewer id={selectedId} />
+        <MeshViewer url={selectedId ? meshUrl(selectedId) : null} />
       </main>
       <aside className="results">
         {/* about while nothing is selected; the classify panel takes over once there's an object to classify */}
@@ -168,6 +169,8 @@ export default function App() {
       {/* hidden, not unmounted: tearing down the r3f canvas throws (section 3, and again in section 12); the wrapper has no display rule, so the hidden attribute's display: none applies */}
       <div hidden={view !== 'explore'}>{explore}</div>
       {/* hidden too, not unmounted: the form drafts and the run's polling live in TrainView and must survive a switch to explore */}
+      {/* hidden, not unmounted, for the same reason as explore: it holds its own canvas */}
+      <div hidden={view !== 'upload'}><UploadView /></div>
       <div hidden={view !== 'train'}><TrainView /></div>
     </div>
   )

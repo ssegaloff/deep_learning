@@ -622,3 +622,10 @@
   font: 12px/1.4 var(--mono);
   white-space: pre-wrap;
 }
+
+/* upload view: viewer on the left, controls and results on the right, like explore without the picker */
+.upload {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  height: 100%;
+}

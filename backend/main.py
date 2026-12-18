@@ -1,7 +1,11 @@
-"""hw2 model server: loads both trained classifiers once at startup and serves objects, meshes, and predictions."""
+"""model server: loads every trained classifier once at startup and serves objects, meshes, predictions, and uploads."""
 
 import os
 import sqlite3
+import tempfile
+import threading
+import uuid
+from collections import OrderedDict
 from contextlib import asynccontextmanager, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,12 +14,13 @@ from typing import Literal, get_args
 import numpy as np
 import torch
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from shapes.defaults import SOURCES
 from shapes.manifest import ManifestRow, read_manifest
 from shapes.model import MODELS
-from shapes.pointcloud import GRID, N_POINTS, load_mesh, load_points, normalize, voxelize
+from shapes.pointcloud import GRID, N_POINTS, load_mesh, load_points, normalize, sample_points, voxelize
 from runs import REQUEST_MODELS, RunManager, RunRequest
 
 
@@ -30,10 +35,20 @@ DEVICE = torch.device("cpu")
 PREPARE = {
     "mlp": lambda points: voxelize(points, GRID),
     "pointnet": lambda points: points,
+    "dgcnn": lambda points: points,
 }
-# objects per forward pass; pointnet's widest activation is batch × 1,024 points × 1,024 channels of float32,
-# about 268 MB at 64 vs. about 3 GB for the largest class-and-split (755 train chairs) in one pass
-BATCH = 64
+# objects per forward pass, per architecture; pointnet's widest activation is batch × 1,024 points × 1,024 channels of
+# float32, about 268 MB at 64 vs. about 3 GB for the largest class-and-split (755 train chairs) in one pass
+# dgcnn's edge features are batch × 256 × 1,024 points × 20 neighbors: about 335 MB per tensor at 16, 1.3 GB at 64
+BATCH = {"mlp": 64, "pointnet": 64, "dgcnn": 16}
+
+# uploads: a .off file is read once, and its normalized mesh is kept in memory only so the viewer can fetch it
+# bigger than any modelnet10 file we've seen (guess: a few MB at most); stops a huge file from tying up the server
+MAX_UPLOAD_BYTES = 20 * 2**20
+# oldest dropped first; uploads are a demo convenience, not storage, so a restart or the 21st upload forgets them
+MAX_UPLOADS = 20
+# fixed, so the same file always gets the same 1,024 points and so the same prediction
+UPLOAD_SEED = 0
 
 
 # label reviews are user-generated state: the file sits beside the code but is gitignored
@@ -137,6 +152,8 @@ async def lifespan(app: FastAPI):
     # a model registered in model.py without an input recipe here would otherwise fail only on the first click
     if PREPARE.keys() != MODELS.keys():
         raise RuntimeError(f"PREPARE covers {sorted(PREPARE)}; MODELS has {sorted(MODELS)}")
+    if BATCH.keys() != MODELS.keys():
+        raise RuntimeError(f"BATCH covers {sorted(BATCH)}; MODELS has {sorted(MODELS)}")
     # a model in model.py without a run request class would be listed but untrainable; fail at startup instead
     if REQUEST_MODELS.keys() != MODELS.keys():
         raise RuntimeError(f"REQUEST_MODELS covers {sorted(REQUEST_MODELS)}; MODELS has {sorted(MODELS)}")
@@ -165,6 +182,9 @@ async def lifespan(app: FastAPI):
     print(f"loaded {len(app.state.points):,} objects")
     app.state.runs = RunManager(ROOT / "runs")
     app.state.runs.mark_interrupted()
+    # upload id -> normalized mesh as ply bytes; routes run in a thread pool, so access goes through the lock
+    app.state.uploads = OrderedDict()
+    app.state.uploads_lock = threading.Lock()
     yield
     # lifespan code after yield runs when the server shuts down, including on ctrl-c
     app.state.runs.shutdown()
@@ -181,12 +201,19 @@ def get_row(request: Request, obj_id: str) -> ManifestRow:
 
 
 def run_models(state, ids: list[str]) -> dict[str, np.ndarray]:
-    """class probabilities per architecture, shape (len(ids), n_classes): the one forward path behind /predict and /predictions."""
+    """class probabilities per architecture for stored objects: the path behind /predict and /predictions."""
+    return run_models_on(state, [state.points[i] for i in ids])
+
+
+def run_models_on(state, clouds: list[np.ndarray]) -> dict[str, np.ndarray]:
+    """class probabilities per architecture, shape (len(clouds), n_classes); uploads use this too, so every prediction
+    in the app, stored or uploaded, goes through the same preparation and batching."""
     out = {}
     for arch, model in state.models.items():
         chunks = []
-        for start in range(0, len(ids), BATCH):
-            batch = np.stack([PREPARE[arch](state.points[i]) for i in ids[start:start + BATCH]])
+        size = BATCH[arch]
+        for start in range(0, len(clouds), size):
+            batch = np.stack([PREPARE[arch](c) for c in clouds[start:start + size]])
             x = torch.from_numpy(batch).to(DEVICE)
             # eval mode: batch norm uses its running averages, so an object's output doesn't depend on which others share its batch
             with torch.inference_mode():
@@ -268,6 +295,73 @@ def list_predictions(request: Request, split: Literal["train", "val", "test"], c
         }
         for i, r in enumerate(rows)
     ]
+
+
+def read_upload(data: bytes) -> tuple[np.ndarray, bytes, int, int]:
+    """bytes of a .off file -> (1,024 points, normalized mesh as ply, vertex count, face count), as training prepared its files."""
+    # load_mesh takes a path, so the bytes go to a temporary file: the upload then goes through exactly the loader
+    # (and its checks) that built the dataset, instead of a second parser that could disagree with it
+    with tempfile.NamedTemporaryFile(suffix=".off") as f:
+        f.write(data)
+        f.flush()
+        try:
+            mesh = load_mesh(Path(f.name))
+            mesh = normalize(mesh)
+            # sampled after normalize, as in build_dataset.py
+            points = sample_points(mesh, N_POINTS, np.random.default_rng(UPLOAD_SEED))
+        # broad on purpose: a malformed file can fail inside trimesh's parser with many exception types; each becomes a
+        # readable 422 naming the problem, instead of a 500. load_mesh and normalize raise ValueError for no faces / zero size
+        except Exception as e:
+            raise HTTPException(status_code=422, detail=f"could not read this as a mesh in OFF format: {e}") from e
+    # nan or inf coordinates would pass every check above and produce a confident-looking nonsense prediction
+    if not np.isfinite(points).all():
+        raise HTTPException(status_code=422, detail="the mesh has non-finite coordinates")
+    return points, mesh.export(file_type="ply"), len(mesh.vertices), len(mesh.faces)
+
+
+# async because the raw body can only be awaited; the slow parts (parsing, sampling, three forward passes) are handed to
+# the thread pool below, so one upload doesn't block other requests
+# raw bytes, not a multipart form: fastapi's UploadFile needs the python-multipart package, which this project doesn't use
+@app.post("/uploads", status_code=201)
+async def upload(request: Request, name: str = "upload.off") -> dict:
+    # the header is checked first, so an oversized file is refused before it's read into memory
+    declared = request.headers.get("content-length")
+    if declared is not None and declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"file is larger than {MAX_UPLOAD_BYTES // 2**20} MB")
+    data = await request.body()
+    # and again after reading: the header is optional and can be wrong
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"file is larger than {MAX_UPLOAD_BYTES // 2**20} MB")
+    if not data:
+        raise HTTPException(status_code=422, detail="the file is empty")
+    points, ply, n_vertices, n_faces = await run_in_threadpool(read_upload, data)
+    state = request.app.state
+    probs = await run_in_threadpool(run_models_on, state, [points])
+    # a random id the server makes, used only as a dict key, never as a path
+    upload_id = uuid.uuid4().hex
+    with state.uploads_lock:
+        state.uploads[upload_id] = ply
+        while len(state.uploads) > MAX_UPLOADS:
+            state.uploads.popitem(last=False)
+    predictions = {
+        arch: {"predicted": state.classes[int(p[0].argmax())],
+               "probabilities": dict(zip(state.classes, p[0].tolist(), strict=True))}
+        for arch, p in probs.items()
+    }
+    # same shape as /predict, with no true class: an uploaded file has no label, so the app shows no right or wrong
+    # the name is echoed for display only, cut short so a long one can't stretch the page
+    return {"id": upload_id, "name": name[:120], "true_class": None, "split": None,
+            "n_vertices": n_vertices, "n_faces": n_faces, "predictions": predictions}
+
+
+@app.get("/uploads/{upload_id}/mesh")
+def upload_mesh(upload_id: str, request: Request) -> Response:
+    state = request.app.state
+    with state.uploads_lock:
+        ply = state.uploads.get(upload_id)
+    if ply is None:
+        raise HTTPException(status_code=404, detail="no such upload (uploads are kept in memory, the last 20 only)")
+    return Response(ply, media_type="application/octet-stream")
 
 
 class ReviewIn(BaseModel):

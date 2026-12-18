@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 // display names; the keys are what appears after #/
-export const VIEWS = { explore: 'Explore', train: 'Train' }
+export const VIEWS = { explore: 'Explore', upload: 'Upload', train: 'Train' }
 const DEFAULT_VIEW = 'explore'
 
 // read from the url on every render, so the url is the only copy of which view is open

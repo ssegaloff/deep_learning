@@ -1,0 +1,480 @@
+{
+  "runs": [
+    "pointnet-s0",
+    "pointnet-s1",
+    "pointnet-s2",
+    "dgcnn-s0",
+    "dgcnn-s1",
+    "dgcnn-s2",
+    "dgcnn_k1-s0",
+    "dgcnn_k1-s1",
+    "dgcnn_k1-s2"
+  ],
+  "test_tables": 100,
+  "called_desk_by": {
+    "table_0393": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0394": [
+      "dgcnn-s0"
+    ],
+    "table_0395": [],
+    "table_0396": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0397": [],
+    "table_0398": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0399": [],
+    "table_0400": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0401": [],
+    "table_0402": [],
+    "table_0403": [
+      "dgcnn-s2"
+    ],
+    "table_0404": [
+      "dgcnn-s2"
+    ],
+    "table_0405": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0406": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0407": [
+      "pointnet-s0",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0408": [],
+    "table_0409": [],
+    "table_0410": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0411": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1"
+    ],
+    "table_0412": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0413": [],
+    "table_0414": [],
+    "table_0415": [],
+    "table_0416": [],
+    "table_0417": [],
+    "table_0418": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0419": [
+      "pointnet-s0",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0420": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0421": [],
+    "table_0422": [],
+    "table_0423": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0424": [
+      "pointnet-s0",
+      "dgcnn-s0",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0425": [],
+    "table_0426": [],
+    "table_0427": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0428": [],
+    "table_0429": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0430": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0431": [
+      "dgcnn-s0"
+    ],
+    "table_0432": [],
+    "table_0433": [],
+    "table_0434": [],
+    "table_0435": [
+      "pointnet-s0",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0436": [
+      "dgcnn-s2"
+    ],
+    "table_0437": [],
+    "table_0438": [
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0439": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0440": [
+      "pointnet-s0",
+      "dgcnn-s0",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1"
+    ],
+    "table_0441": [],
+    "table_0442": [],
+    "table_0443": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0444": [
+      "dgcnn-s1",
+      "dgcnn-s2"
+    ],
+    "table_0445": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0446": [],
+    "table_0447": [],
+    "table_0448": [],
+    "table_0449": [],
+    "table_0450": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1"
+    ],
+    "table_0451": [
+      "pointnet-s0",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0452": [],
+    "table_0453": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0454": [],
+    "table_0455": [
+      "dgcnn-s0"
+    ],
+    "table_0456": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s2"
+    ],
+    "table_0457": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0458": [
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s2"
+    ],
+    "table_0459": [],
+    "table_0460": [],
+    "table_0461": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0462": [],
+    "table_0463": [
+      "dgcnn-s2"
+    ],
+    "table_0464": [],
+    "table_0465": [
+      "dgcnn-s2"
+    ],
+    "table_0466": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0467": [
+      "pointnet-s0",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0468": [],
+    "table_0469": [
+      "pointnet-s0",
+      "dgcnn-s2"
+    ],
+    "table_0470": [],
+    "table_0471": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0472": [
+      "dgcnn-s2"
+    ],
+    "table_0473": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s1",
+      "dgcnn_k1-s2"
+    ],
+    "table_0474": [
+      "pointnet-s0",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0475": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0476": [],
+    "table_0477": [],
+    "table_0478": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0479": [],
+    "table_0480": [
+      "dgcnn-s2"
+    ],
+    "table_0481": [
+      "pointnet-s0",
+      "pointnet-s2",
+      "dgcnn-s2",
+      "dgcnn_k1-s2"
+    ],
+    "table_0482": [],
+    "table_0483": [
+      "dgcnn-s2"
+    ],
+    "table_0484": [
+      "pointnet-s0",
+      "pointnet-s1",
+      "pointnet-s2",
+      "dgcnn-s0",
+      "dgcnn-s1",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0485": [
+      "pointnet-s0",
+      "dgcnn-s0",
+      "dgcnn-s2",
+      "dgcnn_k1-s0",
+      "dgcnn_k1-s2"
+    ],
+    "table_0486": [],
+    "table_0487": [
+      "dgcnn-s0",
+      "dgcnn-s2"
+    ],
+    "table_0488": [
+      "dgcnn-s2"
+    ],
+    "table_0489": [],
+    "table_0490": [],
+    "table_0491": [],
+    "table_0492": []
+  },
+  "count_histogram": {
+    "0": 44,
+    "1": 12,
+    "2": 14,
+    "3": 1,
+    "4": 5,
+    "5": 2,
+    "6": 8,
+    "7": 4,
+    "8": 7,
+    "9": 3
+  },
+  "core_at_least_7_of_9": [
+    "table_0393",
+    "table_0398",
+    "table_0400",
+    "table_0410",
+    "table_0412",
+    "table_0420",
+    "table_0423",
+    "table_0427",
+    "table_0429",
+    "table_0430",
+    "table_0439",
+    "table_0461",
+    "table_0473",
+    "table_0484"
+  ],
+  "label_check_set1": [
+    "table_0393",
+    "table_0398",
+    "table_0400",
+    "table_0407",
+    "table_0410",
+    "table_0411",
+    "table_0412",
+    "table_0419",
+    "table_0420",
+    "table_0423",
+    "table_0424",
+    "table_0427",
+    "table_0429",
+    "table_0430",
+    "table_0435",
+    "table_0439",
+    "table_0440",
+    "table_0450",
+    "table_0451",
+    "table_0456",
+    "table_0461",
+    "table_0467",
+    "table_0469",
+    "table_0471",
+    "table_0473",
+    "table_0474",
+    "table_0481",
+    "table_0484",
+    "table_0485"
+  ],
+  "label_check_set2": [
+    "table_0395",
+    "table_0401",
+    "table_0409",
+    "table_0415",
+    "table_0421",
+    "table_0426",
+    "table_0433",
+    "table_0441",
+    "table_0447",
+    "table_0452",
+    "table_0460",
+    "table_0468",
+    "table_0477",
+    "table_0486",
+    "table_0491"
+  ]
+}

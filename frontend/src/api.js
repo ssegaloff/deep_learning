@@ -45,6 +45,23 @@ export function meshUrl(id) {
   return `${BASE}/objects/${encodeURIComponent(id)}/mesh`
 }
 
+// a url, like meshUrl: the viewer fetches an uploaded object's normalized mesh from the server, which keeps the last 20
+export function uploadMeshUrl(id) {
+  return `${BASE}/uploads/${encodeURIComponent(id)}/mesh`
+}
+
+// the file goes as the raw request body, not a form: the backend reads bytes, so it needs no multipart parser
+// the name travels in the query string for display only; URLSearchParams escapes it
+export async function uploadMesh(file) {
+  const query = new URLSearchParams({ name: file.name })
+  const res = await request(`/uploads?${query}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+  })
+  return res.json()
+}
+
 export async function predict(id) {
   const res = await request('/predict', {
     method: 'POST',

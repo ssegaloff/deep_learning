@@ -29,6 +29,9 @@ MAX_MLP_BATCH = 4096
 # batch norm in train mode fails on a batch of one object; the last batch holds 3,392 mod b objects, and the only
 # b that leave 1 are 1 and 3,391 (3,391 is prime), so a 2..512 range rules both out (and bounds activation memory)
 MIN_POINTNET_BATCH, MAX_POINTNET_BATCH = 2, 512
+# dgcnn: same lower bound and reason; peak gpu memory at batch 32 was 6.67 GiB on the 12 GB laptop gpu (check_dgcnn.py,
+# dec 17), and it grows roughly with batch size, so 32 is the largest batch known to fit
+MIN_DGCNN_BATCH, MAX_DGCNN_BATCH = 2, 32
 # np.random.seed accepts only 0 ..< 2**32
 MAX_SEED = 2**32 - 1
 
@@ -77,13 +80,19 @@ class PointNetRun(_RunBase):
     dropout: float = Field(MODEL_DEFAULTS["pointnet"]["dropout"], ge=0, lt=1)
 
 
+class DgcnnRun(_RunBase):
+    model: Literal["dgcnn"]
+    batch_size: int = Field(MODEL_DEFAULTS["dgcnn"]["batch_size"], ge=MIN_DGCNN_BATCH, le=MAX_DGCNN_BATCH)
+    dropout: float = Field(MODEL_DEFAULTS["dgcnn"]["dropout"], ge=0, lt=1)
+
+
 # the "model" field picks which class validates the rest, so errors name the right fields for that model
-RunRequest = Annotated[MlpRun | PointNetRun, Field(discriminator="model")]
+RunRequest = Annotated[MlpRun | PointNetRun | DgcnnRun, Field(discriminator="model")]
 # one request class per trainable architecture; main.py checks this against MODELS at startup
-REQUEST_MODELS = {"mlp": MlpRun, "pointnet": PointNetRun}
+REQUEST_MODELS = {"mlp": MlpRun, "pointnet": PointNetRun, "dgcnn": DgcnnRun}
 
 
-def build_command(req: MlpRun | PointNetRun, out_dir: Path) -> list[str]:
+def build_command(req: MlpRun | PointNetRun | DgcnnRun, out_dir: Path) -> list[str]:
     # a list, never a shell string: each value is one argv entry, so nothing in it can be read as shell syntax
     # every flag spelled out, so the saved command reproduces the run even if shapes.defaults changes later
     # sys.executable is the python running the server, so the child uses the same environment
@@ -153,7 +162,7 @@ class RunManager:
                 finished = (record_path.parent / f"{record['model']}.json").exists()
                 write_json(record_path, record | {"status": "done" if finished else "interrupted", "ended_at": now()})
 
-    def start(self, req: MlpRun | PointNetRun) -> dict:
+    def start(self, req: MlpRun | PointNetRun | DgcnnRun) -> dict:
         with self.lock:
             self._refresh()
             if self.active is not None:
