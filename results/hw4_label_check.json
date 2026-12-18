@@ -1,0 +1,442 @@
+{
+  "table_0393": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:40:38+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0395": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:44:45+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0398": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 1,
+    "note": null,
+    "created_at": "2026-12-18T03:42:31+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0400": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:51:09+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0401": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawer",
+    "created_at": "2026-12-18T03:49:21+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0407": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:46:36+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0409": {
+    "verdict": "ambiguous",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "corner, no storage",
+    "created_at": "2026-12-18T03:50:25+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0410": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:47:46+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0411": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:42:20+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0412": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:42:13+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0415": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "desk or small table with drawer",
+    "created_at": "2026-12-18T03:50:46+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0419": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:41:35+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0420": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:47:59+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0421": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:40:15+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0423": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:47:55+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0424": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 1,
+    "saw_prediction": 0,
+    "note": "cord tray? holes in surface?",
+    "created_at": "2026-12-18T03:43:35+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0426": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:45:07+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0427": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawers",
+    "created_at": "2026-12-18T03:40:25+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0429": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:48:42+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0430": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:48:32+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0433": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:44:27+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0435": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "appears to have drawers and a spot cords go through",
+    "created_at": "2026-12-18T03:41:30+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0439": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:43:03+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0440": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:50:59+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0441": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:46:22+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0447": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:46:02+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0450": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "desk or small table with drawer?",
+    "created_at": "2026-12-18T03:45:26+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0451": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:41:43+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0452": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "table with cutout on surface?",
+    "created_at": "2026-12-18T03:45:45+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0456": {
+    "verdict": "ambiguous",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "corner shape but no storage",
+    "created_at": "2026-12-18T03:49:48+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0460": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawers",
+    "created_at": "2026-12-18T03:48:20+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0461": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:41:06+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0467": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawers",
+    "created_at": "2026-12-18T03:41:54+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0468": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:40:32+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0469": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawers",
+    "created_at": "2026-12-18T03:49:07+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0471": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:40:59+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0473": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:51:41+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0474": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawers. cord cutout?",
+    "created_at": "2026-12-18T03:50:09+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0477": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drawer - is this a desk or small table with drawer?",
+    "created_at": "2026-12-18T03:44:15+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0481": {
+    "verdict": "ambiguous",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "drafting table. odd. technically also a desk? not a flat surface",
+    "created_at": "2026-12-18T03:51:28+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0484": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": null,
+    "created_at": "2026-12-18T03:44:22+00:00",
+    "set": 1,
+    "core": true
+  },
+  "table_0485": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 1,
+    "saw_prediction": 0,
+    "note": "objects on table",
+    "created_at": "2026-12-18T03:42:46+00:00",
+    "set": 1,
+    "core": false
+  },
+  "table_0486": {
+    "verdict": "ok",
+    "should_be": null,
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "one-side sit",
+    "created_at": "2026-12-18T03:44:58+00:00",
+    "set": 2,
+    "core": false
+  },
+  "table_0491": {
+    "verdict": "wrong",
+    "should_be": "desk",
+    "mesh_problem": 0,
+    "saw_prediction": 0,
+    "note": "desk or small table with drawer?",
+    "created_at": "2026-12-18T03:47:32+00:00",
+    "set": 2,
+    "core": false
+  }
+}
